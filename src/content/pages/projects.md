@@ -44,6 +44,14 @@ groups:
         links:
           - { label: GitHub, href: https://github.com/CostaFot/omarchy-markets }
           - { label: Marketplace, href: https://plugins.omarchy.org/plugin.html?id=costafot.markets }
+      - title: Always-On Display
+        blurb: Blacks out a monitor and leaves a dim clock and the date on it, like a phone's always-on display, with the backlight down to 1%. Sound keeps playing. Now playing with a Winamp-style spectrum analyser, the edges glowing in the app's colour when a notification arrives, and everything red at night.
+        image: ../../images/2026/11/aod-showcase.jpg
+        video: /projects/aod-showcase.mp4
+        alt: A click on the monitor icon in the Omarchy bar blacks out the desktop to a dim clock and date over the wallpaper, with the song playing and a green spectrum analyser under it; the edges glow purple then green as Discord and WhatsApp icons appear, the clock ticks to 22:00 and everything fades to red, and Escape brings the desktop back with the video still playing
+        links:
+          - { label: GitHub, href: https://github.com/CostaFot/omarchy-aod }
+          - { label: Marketplace, href: https://plugins.omarchy.org/plugin.html?id=costafot.aod }
       - title: Yeet
         blurb: Share to Telegram and Viber from the bar, from Brave and from Files. Clipboard, files, and videos that `yt-dlp` grabs from a copied link. Replaces the download, open folder, find window, drag-drop dance.
         image: ../../images/2026/09/yeet-preview.png

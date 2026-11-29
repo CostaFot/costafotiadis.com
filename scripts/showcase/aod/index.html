@@ -1,0 +1,212 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Always-On Display showcase</title>
+<style>
+  /* Tokyo Night, from /usr/share/omarchy/themes/tokyo-night/colors.toml. */
+  :root {
+    --bg: #1a1b26;
+    --dark-bg: #13141c;
+    --darker-bg: #0e0e14;
+    --lighter-bg: #24283b;
+    --fg: #a9b1d6;
+    --dim: #565f89;
+    --bright: #c0caf5;
+    --muted: #414868;
+    --accent: #7aa2f7;
+    --urgent: #f7768e;
+    --green: #9ece6a;
+    --magenta: #ad8ee6;
+  }
+  html, body { margin: 0; background: #000; }
+  #stage {
+    position: relative; width: 800px; height: 450px; overflow: hidden;
+    font-family: 'JetBrainsMono Nerd Font', 'JetBrains Mono', monospace;
+    -webkit-font-smoothing: antialiased;
+  }
+  #cam { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; overflow: hidden; }
+
+  /* The wallpaper, the same desktop as the other showcases. The always-on
+     display draws a copy of it, dimmed, under the clock. */
+  .wall {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(40% 50% at 78% 30%, rgba(122, 162, 247, 0.28), transparent 70%),
+      radial-gradient(45% 55% at 20% 80%, rgba(187, 154, 247, 0.30), transparent 70%),
+      radial-gradient(60% 45% at 60% 105%, rgba(13, 185, 215, 0.22), transparent 75%),
+      linear-gradient(170deg, #16172a 0%, #1f2340 45%, #2b2350 100%);
+  }
+  .wall canvas { position: absolute; inset: 0; width: 1280px; height: 720px; }
+
+  #bar {
+    position: absolute; left: 0; top: 0; width: 1280px; height: 26px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+    background: rgba(26, 27, 38, 0.96); color: var(--fg); font-size: 12px; line-height: 16px; white-space: pre;
+  }
+  #bar .left, #bar .right { display: flex; align-items: center; }
+  #bar .ws { display: flex; gap: 12px; margin-right: 26px; }
+  #bar .ws span { color: var(--dim); }
+  #bar .ws span.on { color: var(--bright); font-weight: 700; }
+  #bar .icons { display: flex; gap: 14px; margin-left: 10px; }
+  #bar .ico { font-size: 13px; }
+  #bar .tray { color: var(--fg); margin-right: 6px; }
+  /* BarIconButton: a 27 px slot, the glyph at 13, the urgent colour while active, 0.9 while pressed. */
+  #aod { width: 27px; height: 26px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  #aodglyph { display: inline-block; }
+
+  /* Hyprland: gaps 10 out, 5 in, 2 px borders, the accent on the focused window. */
+  .win { position: absolute; box-sizing: border-box; border: 2px solid var(--muted); background: var(--bg); overflow: hidden; }
+  .win.focus { border-color: var(--accent); }
+
+  #term { left: 10px; top: 36px; width: 625px; height: 674px; padding: 12px 14px; font-size: 13px; line-height: 19px; color: var(--fg); white-space: pre; }
+  #term .p { color: var(--green); }
+  #term .c { color: var(--bright); }
+  #term .o { color: var(--fg); opacity: 0.8; }
+  #term .cur { display: inline-block; width: 8px; height: 16px; background: var(--fg); vertical-align: -3px; }
+
+  /* A browser with a music video playing on the side, the reason the plugin exists. */
+  #browser { left: 645px; top: 36px; width: 625px; height: 674px; background: var(--darker-bg); }
+  #tabs { height: 30px; display: flex; align-items: flex-end; padding: 0 8px; background: var(--dark-bg); }
+  #tabs .tab { height: 24px; width: 210px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 10px;
+    background: var(--bg); border-radius: 7px 7px 0 0; font-family: 'Inter', 'Noto Sans', sans-serif; font-size: 11px; color: var(--bright); }
+  #tabs .fav { width: 12px; height: 12px; border-radius: 3px; flex: none; overflow: hidden; }
+  #tabs .fav canvas { width: 12px; height: 12px; display: block; }
+  #tabs .tt { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tabs .x { color: var(--dim); font-family: 'JetBrainsMono Nerd Font'; font-size: 10px; }
+  #tabs .vol { color: var(--fg); font-family: 'JetBrainsMono Nerd Font'; font-size: 10px; }
+  #tool { height: 34px; display: flex; align-items: center; gap: 12px; padding: 0 10px; background: var(--bg); color: var(--dim); font-size: 13px; }
+  #tool .url { flex: 1; height: 24px; border-radius: 12px; background: var(--dark-bg); display: flex; align-items: center; gap: 8px; padding: 0 12px;
+    font-family: 'Inter', 'Noto Sans', sans-serif; font-size: 11px; color: var(--fg); }
+  #tool .url .lock { font-family: 'JetBrainsMono Nerd Font'; color: var(--dim); font-size: 11px; }
+  #page { position: absolute; left: 0; right: 0; top: 64px; bottom: 0; padding: 12px 12px 0; box-sizing: border-box; font-family: 'Inter', 'Noto Sans', sans-serif; }
+  #video { position: relative; width: 597px; height: 336px; background: #000; border-radius: 8px; overflow: hidden; }
+  #video canvas { position: absolute; inset: 0; width: 597px; height: 336px; }
+  #vctl { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.7)); }
+  #vbar { position: absolute; left: 12px; right: 12px; top: 14px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.3); }
+  #vfill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--accent); }
+  #vdot { position: absolute; top: -4px; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: var(--accent); }
+  #vrow { position: absolute; left: 12px; right: 12px; bottom: 6px; display: flex; align-items: center; gap: 14px; color: #fff; font-size: 11px; }
+  #vrow .g { font-family: 'JetBrainsMono Nerd Font'; font-size: 13px; }
+  #vrow .sp { flex: 1; }
+  #vtitle { margin-top: 12px; font-size: 16px; font-weight: 600; color: var(--bright); }
+  #vsub { margin-top: 6px; display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--dim); }
+  #vsub .av { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; }
+  #vsub .av canvas { width: 22px; height: 22px; display: block; }
+  #vsub .ch { color: var(--fg); font-weight: 600; }
+  #next { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+  #next .it { display: flex; gap: 10px; align-items: center; }
+  #next .th { width: 96px; height: 54px; border-radius: 6px; flex: none; }
+  #next .ln { display: flex; flex-direction: column; gap: 6px; }
+  #next .ln i { display: block; height: 8px; border-radius: 4px; background: var(--lighter-bg); }
+
+  /* The always-on display: one black layer over the whole monitor, bar included. */
+  #veil { position: absolute; inset: 0; background: #000; opacity: 0; overflow: hidden; }
+  #face { position: absolute; inset: 0; }
+  #wp { opacity: 0; }
+  #stack {
+    position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 13px;
+    color: var(--fg); font-family: 'JetBrains Mono', 'JetBrainsMono Nerd Font', monospace; white-space: pre;
+  }
+  #stack > * { flex: none; }
+  #clock { font-size: 144px; font-weight: 300; line-height: normal; }
+  #date { font-size: 25px; line-height: normal; }
+  #unread { display: none; gap: 16px; padding-top: 16px; }
+  #unread .ui { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrainsMono Nerd Font'; font-size: 26px; line-height: 1; }
+  #np { display: flex; align-items: center; gap: 15px; padding-top: 30px; }
+  #cover { width: 60px; height: 60px; display: block; }
+  #npcol { display: flex; flex-direction: column; gap: 3.8px; width: 252px; }
+  #ntitle { font-size: 21px; line-height: normal; }
+  #nartist { font-size: 18px; line-height: normal; opacity: 0.7; }
+  #ntime { width: 252px; height: 14px; margin-top: 5px; display: block; }
+  #wave { width: 380px; height: 50px; display: block; }
+  #glow { position: absolute; inset: 0; opacity: 0; }
+  #glow .band { position: absolute; inset: 0; border: 22px solid; filter: blur(18px); }
+  #glow .line { position: absolute; inset: 0; border: 2px solid; opacity: 0.8; }
+
+  #ring {
+    position: absolute; left: 0; top: 0; border-radius: 50%; box-sizing: border-box;
+    border: 2.5px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.35); opacity: 0;
+  }
+  #cursor { position: absolute; left: 0; top: 0; width: 32px; height: 32px; }
+
+  /* The keys, the way a screencast key display draws them. */
+  #keys { position: absolute; left: 22px; bottom: 22px; display: flex; gap: 6px; opacity: 0; }
+  #keys .k {
+    min-width: 30px; height: 30px; box-sizing: border-box; padding: 0 10px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    background: rgba(22, 23, 34, 0.92); color: var(--bright); font-size: 14px; white-space: pre;
+    border: 1px solid rgba(169, 177, 214, 0.32); border-bottom-width: 3px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+  #keys .k .m { color: var(--accent); font-size: 16px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="red" color-interpolation-filters="sRGB"><feColorMatrix id="redm" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
+</svg>
+<div id="stage">
+  <div id="cam">
+    <div class="wall"><canvas id="stars"></canvas></div>
+    <div id="bar">
+      <div class="left">
+        <div class="ws"><span class="on">1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+        <span id="barclock">Sun 29 Nov  21:59</span>
+      </div>
+      <div class="right">
+        <span class="tray">&#xf104;</span>
+        <div id="aod"><span id="aodglyph">&#xf0379;</span></div>
+        <div class="icons">
+          <span class="ico">&#xf05a9;</span>
+          <span class="ico">&#xf057e;</span>
+          <span class="ico">&#xf0079;</span>
+        </div>
+      </div>
+    </div>
+    <div id="term" class="win"></div>
+    <div id="browser" class="win focus">
+      <div id="tabs"><div class="tab"><span class="fav"><canvas id="fav"></canvas></span><span class="tt">Night Drive · Synthwave Radio</span><span class="vol">&#xf057e;</span><span class="x">&#xf0156;</span></div></div>
+      <div id="tool"><span>&#xf0141;</span><span>&#xf0142;</span><span>&#xf0450;</span><div class="url"><span class="lock">&#xf033e;</span>radio.example/night-drive</div><span>&#xf01d9;</span></div>
+      <div id="page">
+        <div id="video">
+          <canvas id="art"></canvas>
+          <div id="vctl">
+            <div id="vbar"><div id="vfill"></div><div id="vdot"></div></div>
+            <div id="vrow"><span class="g">&#xf03e4;</span><span class="g">&#xf04ad;</span><span class="g">&#xf057e;</span><span id="vtime">1:22 / 2:57</span><span class="sp"></span><span class="g">&#xf0493;</span><span class="g">&#xf0293;</span></div>
+          </div>
+        </div>
+        <div id="vtitle">Night Drive</div>
+        <div id="vsub"><span class="av"><canvas id="avatar"></canvas></span><span class="ch">Synthwave Radio</span><span>·</span><span>live</span></div>
+        <div id="next"></div>
+      </div>
+    </div>
+    <div id="veil">
+      <div id="face">
+        <div class="wall" id="wp"><canvas id="wpstars"></canvas></div>
+        <div id="stack">
+          <div id="clock">21:59</div>
+          <div id="date">Sunday 29 November</div>
+          <div id="unread"></div>
+          <div id="np">
+            <canvas id="cover"></canvas>
+            <div id="npcol">
+              <div id="ntitle">Night Drive</div>
+              <div id="nartist">Synthwave Radio</div>
+              <canvas id="ntime"></canvas>
+            </div>
+          </div>
+          <canvas id="wave"></canvas>
+        </div>
+        <div id="glow"><div class="band"></div><div class="line"></div></div>
+      </div>
+    </div>
+    <div id="ring"></div>
+    <img id="cursor" src="/cursors/default.png" alt="">
+  </div>
+  <div id="keys"></div>
+</div>
+<script src="scene.js"></script>
+</body>
+</html>
