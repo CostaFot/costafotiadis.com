@@ -204,3 +204,8 @@ http
     });
   })
   .listen(PORT, () => console.log(`Serving ${ROOT} on http://localhost:${PORT} (media from ${MEDIA})`));
+
+// Railway stops the old container with SIGTERM on every deploy. Exit cleanly: killed by the
+// signal, node takes `npm start` down with "command failed" and a non-zero exit, which
+// Railway reports (and emails) as a crash.
+process.on("SIGTERM", () => process.exit(0));
