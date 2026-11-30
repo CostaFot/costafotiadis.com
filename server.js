@@ -207,5 +207,7 @@ http
 
 // Railway stops the old container with SIGTERM on every deploy. Exit cleanly: killed by the
 // signal, node takes `npm start` down with "command failed" and a non-zero exit, which
-// Railway reports (and emails) as a crash. AGENTS.md (Railway) has the local check.
+// Railway reports (and emails) as a crash. It only helps because the start script is
+// `exec node server.js`: without exec, the image's sh sits between npm and node and dies of the
+// signal first. AGENTS.md (Railway) has the local check.
 process.on("SIGTERM", () => process.exit(0));

@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
     "preview": "node server.js",
-    "start": "node server.js",
+    "start": "exec node server.js",
     "new": "node scripts/new-post.mjs",
     "showcase": "node scripts/showcase/render.mjs",
     "convert": "node scripts/convert.js",
