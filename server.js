@@ -40,7 +40,29 @@ const REDIRECTS = {
   // Ink was dropped from the lab on 2026-09-04, a day after it went live.
   "/lab/ink/": "/lab/",
   "/lab/ink": "/lab/",
+  // Ghost's home alias and author page; Google still crawls both (404s in Search Console, 2026-12-04).
+  "/home": "/",
+  "/home/": "/",
+  "/author/costa": "/me/",
+  "/author/costa/": "/me/",
 };
+
+// URL shapes from older hosts that Ghost answered and this server did not until 2026-12-04:
+// Wix's /post/<slug> (Reddit and Medium still link to it) and Ghost's /page/N/ pagination,
+// on the homepage and on tag pages. Each goes to the page that replaced it.
+const PATTERN_REDIRECTS = [
+  [/^\/post\/([^/]+)\/?$/, (m) => `/${m[1]}/`],
+  [/^(\/tag\/[^/]+)?\/page\/\d+\/?$/, (m) => `${m[1] || ""}/`],
+];
+
+function redirectFor(pathname) {
+  if (REDIRECTS[pathname]) return REDIRECTS[pathname];
+  for (const [re, to] of PATTERN_REDIRECTS) {
+    const m = re.exec(pathname);
+    if (m) return to(m);
+  }
+  return null;
+}
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -173,8 +195,9 @@ http
       return;
     }
 
-    if (REDIRECTS[pathname]) {
-      res.writeHead(301, { Location: REDIRECTS[pathname] }).end();
+    const target = redirectFor(pathname);
+    if (target) {
+      res.writeHead(301, { Location: target }).end();
       return;
     }
 
