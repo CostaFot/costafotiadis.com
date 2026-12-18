@@ -175,7 +175,7 @@ npm run new -- "Title" [--tags "A, B"] [--slug s]   # start a draft post (see Dr
 npm run showcase -- <scene> [--gif] [--stills 3.5 6.4] [--serve]   # render a /projects/ showcase loop (see Content)
 ```
 
-Every push to `main` deploys on Railway. Never commit or push unless explicitly asked.
+Every push to `main` deploys on Railway. **Commit and push finished work without asking** (Costa, 2026-12-19, replacing "never commit or push unless explicitly asked"): build and check it first (see Verify a change), then push and watch the deploy.
 
 ## Content
 
@@ -198,7 +198,7 @@ Every push to `main` deploys on Railway. Never commit or push unless explicitly 
 
 ### Newsletter rules
 
-- "Send this post" / "mail this one" means: add `email: true` to that post's frontmatter (after `date_updated`, before `tags`), dry-run the script to show the email, and commit as `<Post>: flag it for the newsletter`. The push is Costa's call, as always; the action does the rest and the draft waits in Buttondown.
+- "Send this post" / "mail this one" means: add `email: true` to that post's frontmatter (after `date_updated`, before `tags`), dry-run the script to show the email, and commit as `<Post>: flag it for the newsletter`. Then push like anything else: the action does the rest, and the email is only a draft until Costa sends it from Buttondown.
 - Never remove `email: true` from a post that has gone out. The script only knows the previous commit, so removing the flag and adding it back later sends the post again.
 - A brand-new post can carry the flag in the commit that creates it; it goes out (as a draft) on that push. Leave the flag off a post that is not ready to be mailed. A post with `draft: true` is never counted, so the flag on a draft fires on the push that removes the draft line.
 - Re-running the workflow by hand (`workflow_dispatch`) against the wrong base creates duplicate drafts; they are just drafts, delete them in the dashboard. Keep `dry_run` on until the base is right.
@@ -405,5 +405,5 @@ Per-post SEO descriptions from Ghost's `posts_meta` are in the posts' `descripti
 
 ## Rules
 
-- Never commit or push unless explicitly asked.
+- Commit and push finished, checked work without asking (2026-12-19); a push deploys, so build and check first. Half-done work stays uncommitted.
 - Railway operations go through the `use-railway` skill and the Railway MCP.
