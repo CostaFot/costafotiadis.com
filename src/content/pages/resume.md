@@ -68,29 +68,26 @@ _Pari-mutuel (tote) wagering systems for horse racing_
 
 Everything is on [github.com/CostaFot](https://github.com/CostaFot), with demos at [costafotiadis.com/projects](https://www.costafotiadis.com/projects/).
 
-### Omarchy (Linux)
+### Omarchy plugins (Linux)
 
-Plugins for the Omarchy desktop, most of them on its plugin marketplace.
+-   **Android Dev:** A companion plugin for the typical stuff an Android developer does on the day-to-day. Devices, packages, developer toggles, screenshots and recording, APKs, the emulator, scrcpy, and wireless debugging by QR code.
+-   **Markets:** Stocks, crypto and currencies in the Omarchy bar. A ticker strip with your money-losing favourites, and a keyboard-driven panel with search, watchlist, portfolio and charts.
+-   **Inappropriate Clippy:** Clippy as-a-plugin, on the Omarchy bar. He walks, parks between your widgets and mouths off every few minutes. You can slap him.
+-   **Always-On Display:** Always-on display for Linux. I use Arch btw.
+-   **Autoduck:** Mutes the music tab when another browser tab starts playing audio, and unmutes it a couple of seconds after that stops.
+-   **Yeet:** Share to Telegram and Viber from the bar, from Brave and from Files.
 
--   **Android Dev:** the stuff an Android developer does day to day, from the bar. Devices, packages, developer toggles, recording, the emulator, scrcpy, and wireless debugging by QR code.
--   **Markets:** stocks, crypto and currencies in the bar.
--   **Inappropriate Clippy:** Clippy on the bar. He walks around and mouths off every few minutes. You can slap him.
--   Also **Always-On Display**, **Autoduck** and **Yeet**.
+### Command Palette extensions (Windows)
 
-### Windows
+-   **ADB Extension:** A Windows 11 Command Palette extension (PowerToys) for Android devs. Exposes common ADB operations directly from the command palette.
+-   **Markets Extension:** Stock, crypto and currency data on the Command Palette dock. Watchlist, favourites, a portfolio with cost basis, and a news ticker.
+-   **Agents Panel:** Shows how much of your Claude Code, Codex and Copilot quota you have burned, on the Command Palette dock.
+-   **Visualizer:** A live audio visualizer on the Command Palette dock.
 
-Extensions for PowerToys Command Palette, on the Microsoft Store and WinGet.
+### Android and Kotlin
 
--   **ADB Extension:** common ADB commands from the command palette, because I kept typing the same ones in the terminal.
--   **Markets:** stocks, crypto and currencies on the dock.
--   **Agents Panel:** how much of your Claude Code, Codex and Copilot quota you've burned.
--   **Visualizer:** a live audio visualizer on the dock.
-
-### Android and web
-
--   **Deckard:** an AI-slop detector for Android. It reads the screen and a local Gemma model decides if it's slop.
--   **DogeClock:** a desktop clock in Kotlin Multiplatform, rewriting a 100-line PowerShell script because it had to be done.
--   **This site:** Astro on Railway, plus the small services behind it (feature flags in Ktor, the beer button in Flask, a hit counter).
+-   **Deckard:** An AI-slop detector for Android. A floating Deckard reads the text on the current screen, and a local Gemma decides whether it is slop.
+-   **DogeClock:** A floating desktop clock in Kotlin Multiplatform and Compose Desktop. A rewrite of a perfectly functional 100-line PowerShell script, because it had to be done.
 
 ## Education
 
