@@ -11,7 +11,7 @@ import { viewsFor } from '../lib/views';
 import Projects from '../components/Projects.astro';
 import Elsewhere from '../components/Elsewhere.astro';
 import { gagsIn } from '../components/gags';
-import { blogPosting } from '../lib/jsonld';
+import { blogPosting, isProfilePage, profilePage } from '../lib/jsonld';
 import { elsewhereGroups, featuredIn } from '../lib/elsewhere';
 import { verdictFor, verdictTitle, verdictFractions, verdictPct, VERDICT_NOTE, VERDICT_SCOPE, VERDICT_SCOPE_LONG } from '../lib/pangram';
 import { SITE, SHOW_VIEWS, RESERVED, splitTitle, excerptOf, fmtDate, sameDay, readingTime, tagSlug, byNewest, heroTransition } from '../lib/site';
@@ -52,7 +52,7 @@ const { entry, kind } = props;
 const { Content } = await render(entry);
 const { series, headline, mark } = kind === 'post' ? splitTitle(entry.data.title) : { headline: entry.data.title, mark: '' };
 const canonical = `${SITE.url}/${entry.data.slug}/`;
-const description = kind === 'post' ? entry.data.description || excerptOf(entry) || SITE.description : SITE.description;
+const description = (kind === 'post' ? entry.data.description || excerptOf(entry) : entry.data.description) || SITE.description;
 const og = entry.data.feature_image ? await getImage({ src: entry.data.feature_image, width: 1200, format: 'jpg' }) : null;
 const ogUrl = og ? new URL(og.src, SITE.url).href : undefined;
 const featured = kind === 'post' ? await featuredIn(entry.data.slug) : [];
@@ -65,12 +65,18 @@ const hero = kind === 'post' && entry.data.feature_image && entry.filePath
   : undefined;
 const gags = kind === 'post' ? gagsIn(entry.body, hero) : [];
 const updated = entry.data.date_updated && !sameDay(entry.data.date_updated, entry.data.date_published) ? entry.data.date_updated : undefined;
-const jsonld = kind === 'post' && !draft ? blogPosting(entry, { url: canonical, description, image: ogUrl }) : undefined;
+// The portrait at 600 px for the profile page's structured data.
+const portrait = kind === 'page' && entry.data.portrait ? await getImage({ src: entry.data.portrait, width: 600, format: 'jpg' }) : null;
+const jsonld = kind === 'post' && !draft ? blogPosting(entry, { url: canonical, description, image: ogUrl })
+  : kind === 'page' && isProfilePage(entry.data.slug) ? profilePage({ url: canonical, description, image: portrait ? new URL(portrait.src, SITE.url).href : undefined })
+  : undefined;
+// A page whose Markdown opens its own `# ` heading (the résumé's name) keeps its title for screen readers only.
+const ownH1 = kind === 'page' && /^# /m.test(entry.body ?? '');
 ---
 <Base title={entry.data.title} description={description} image={ogUrl} type={kind === 'post' ? 'article' : 'website'} markdown={draft ? undefined : `/${entry.data.slug}.md`}
   published={kind === 'post' ? entry.data.date_published : undefined} updated={kind === 'post' ? updated : undefined} noindex={draft} jsonld={jsonld}>
   <article data-pagefind-body={draft ? undefined : ''} data-type={kind}>
-    <header class="post-head" class:list={{ 'sr-only': kind === 'page' && (entry.data.portrait || entry.data.groups) }}>
+    <header class="post-head" class:list={{ 'sr-only': kind === 'page' && (entry.data.portrait || entry.data.groups || ownH1) }}>
       {draft && <p class="draft-note">draft · not listed anywhere, not indexed, no Markdown twin · delete <code>draft: true</code> to publish</p>}
       {series && <p class="eyebrow">{series}</p>}
       <h1>{headline}</h1>
@@ -120,7 +126,7 @@ const jsonld = kind === 'post' && !draft ? blogPosting(entry, { url: canonical, 
     </header>
 
     {kind === 'page' && entry.data.portrait && (
-      <Image class="portrait" src={entry.data.portrait} alt="" width={144} height={144} densities={[1, 2]} loading="eager" />
+      <Image class="portrait" src={entry.data.portrait} alt={SITE.title} width={144} height={144} densities={[1, 2]} loading="eager" />
     )}
 
     {kind === 'page' && entry.data.groups ? (

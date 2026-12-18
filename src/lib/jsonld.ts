@@ -1,9 +1,10 @@
 import type { CollectionEntry } from 'astro:content';
 import { SITE, FOOTER } from './site';
 
-// Structured data (schema.org JSON-LD) in the head of every published post,
-// so search engines read the post's type, author and dates off the page
-// instead of guessing them. Drafts carry none (they are noindex anyway).
+// Structured data (schema.org JSON-LD) in the head of every published post
+// and of the /me/ page, so search engines read the page's type, author and
+// dates off the page instead of guessing them. Drafts carry none (they are
+// noindex anyway).
 
 // The author: the /me/ page plus the profiles in the footer.
 export const PERSON = {
@@ -30,6 +31,20 @@ export function blogPosting(
     author: PERSON,
     image: image ? [image] : undefined, // the 1200 px hero, as og:image; none without a hero
     keywords: d.tags.length ? d.tags.join(', ') : undefined,
+    inLanguage: 'en',
+  };
+}
+
+// The page PERSON.url points at (/me/): a ProfilePage about the author, with
+// the portrait as their picture.
+export const isProfilePage = (slug: string) => new URL(PERSON.url).pathname === `/${slug}/`;
+
+export function profilePage({ url, description, image }: { url: string; description: string; image?: string }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    url,
+    mainEntity: { ...PERSON, description, image },
     inLanguage: 'en',
   };
 }

@@ -88,7 +88,9 @@ const pages = defineCollection({
   schema: (ctx) =>
     z.object({
       ...shared(ctx),
-      // Rendered as a centred 200px circle above the body (the /me/ page).
+      // The page's <meta name="description"> and share-card text; the site's tagline without it.
+      description: z.string().optional(),
+      // Rendered as a small circle above the body (the /me/ page).
       portrait: ctx.image().optional(),
       // The /projects/ desktop: one workspace per group, one window per project.
       // The page body is not rendered on its own there; a `body: true` window shows it.

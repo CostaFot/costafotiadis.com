@@ -3,7 +3,8 @@ title: "Resume"
 slug: resume
 date_published: 2026-07-06T19:22:19.000Z
 date_updated: 2026-07-21T21:05:15.000Z
-feature_image: ../../images/2026/07/3987415901677563476.png
+feature_image: ../../images/2026/12/me-card.jpg
+description: "Costa Fotiadis' CV: Senior Android Engineer with 12+ years building Android apps, on Just Eat Takeaway.com's consumer app since 2019."
 original_url: https://www.costafotiadis.com/resume/
 ---
 
