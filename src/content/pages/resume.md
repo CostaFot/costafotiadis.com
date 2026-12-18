@@ -4,7 +4,7 @@ slug: resume
 date_published: 2026-07-06T19:22:19.000Z
 date_updated: 2026-07-21T21:05:15.000Z
 feature_image: ../../images/2026/12/me-card-mobile.jpg
-description: "Costa Fotiadis' CV: Senior Android Engineer with 12+ years building Android apps, on Just Eat Takeaway.com's consumer app since 2019."
+description: "Costa Fotiadis' CV. Senior Android Engineer at Just Eat Takeaway.com: co-author of its Compose design system, Live Updates work featured at Google I/O."
 original_url: https://www.costafotiadis.com/resume/
 ---
 
