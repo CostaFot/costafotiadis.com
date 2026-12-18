@@ -14,7 +14,7 @@ original_url: https://www.costafotiadis.com/resume/
 
 Bristol, UK · [costafotiadis@proton.me](mailto:costafotiadis@proton.me) · [linkedin.com/in/costafotiadis](https://linkedin.com/in/costafotiadis) · [github.com/CostaFot](https://github.com/CostaFot) · [costafotiadis.com](https://costafotiadis.com)
 
-Senior Android Engineer with more than a decade building Android apps — most recently on Just Eat Takeaway.com's consumer app (10M+ MAU), where I co-author the company's cross-app Compose design system and own much of its platform tooling. Specialising in platform engineering, developer experience, and early adoption of new Android capabilities; technical writing featured in Android Weekly and jetc.dev, Live Updates work showcased by Google at I/O 2026, and a GDG London talk.
+Senior Android Engineer with more than a decade building Android apps — most recently on Just Eat Takeaway.com's consumer app (10M+ MAU), where I co-author the company's cross-app Compose design system and own much of its platform tooling. Specialising in platform engineering, developer experience, and early adoption of new Android capabilities; technical writing featured in Android Weekly and jetc.dev, and platform work featured at Google I/O 2026.
 
 ## Work Experience
 
@@ -36,7 +36,7 @@ Kotlin monorepo of millions of lines and hundreds of modules, shipping 16 brande
 -   Serve on the **release-manager rota for the bi-weekly release train** (~20–30% of my time) — averted a Google Play takedown by driving an urgent PayPal/Braintree SDK upgrade with the vendor, and halted staged rollouts early (wakelock and ANR regressions) before they reached users.
 -   Keep **production healthy** through extensive logging, automated alerts, and PagerDuty on-call — e.g. diagnosing a Firebase Analytics regression that was silently degrading targeting for €70–100K/day of UK ad spend.
 -   Core interviewer for the Android **hiring pipeline** — hundreds of technical interviews, trained 5 engineers to run the loop, and provided structured feedback that helped hire 15 Android engineers across consumer and ventures teams.
--   **Represent JET externally:** posts on the JET engineering blog, a GDG London talk, and direct work with Google's Android team on Live Updates, which Google showcased at I/O 2026.
+-   Wrote for the JET engineering blog, gave a talk at GDG London's Android meetup in our London office, and worked with Google's Android team on Live Updates, which they then showed at Google I/O 2026.
 
 ### Android Engineer — Just Eat
 
@@ -62,35 +62,35 @@ _Pari-mutuel (tote) wagering systems for horse racing_
 **2013 – Present**
 
 -   Began as a self-taught indie developer, self-publishing my own apps on Google Play (Anime Soundboard, Plenty of Cats, and others) — still maintained as a testbed for new tech.
--   Publish open-source tools on the Microsoft Store, WinGet and the Omarchy plugin marketplace, owning each one solo from design to store release (see Open Source).
+-   Currently self-publish open-source Windows extensions and Omarchy plugins (see Open Source), owning the full lifecycle solo, from design and development to packaging and store distribution.
 
 ## Open Source
 
-All on [github.com/CostaFot](https://github.com/CostaFot), with demos at [costafotiadis.com/projects](https://www.costafotiadis.com/projects/).
+Everything is on [github.com/CostaFot](https://github.com/CostaFot), with demos at [costafotiadis.com/projects](https://www.costafotiadis.com/projects/).
 
-### Omarchy plugins — Linux (Arch, Hyprland), QML
+### Omarchy (Linux)
 
-Most on the Omarchy plugin marketplace.
+Plugins for the Omarchy desktop, most of them on its plugin marketplace.
 
--   **Android Dev:** devices, packages, developer toggles, screen recording, the emulator, scrcpy and wireless debugging by QR code, from the bar.
--   **Markets:** stocks, crypto and currencies in the bar, with a keyboard-driven panel for watchlist, portfolio and charts.
--   **Inappropriate Clippy:** Clippy walks the bar and talks back; slaps go to a global leaderboard.
--   **Always-On Display**, **Autoduck** (mutes the music tab while another tab plays audio), **Yeet** (share to Telegram and Viber from the bar).
+-   **Android Dev:** the stuff an Android developer does day to day, from the bar. Devices, packages, developer toggles, recording, the emulator, scrcpy, and wireless debugging by QR code.
+-   **Markets:** stocks, crypto and currencies in the bar.
+-   **Inappropriate Clippy:** Clippy on the bar. He walks around and mouths off every few minutes. You can slap him.
+-   Also **Always-On Display**, **Autoduck** and **Yeet**.
 
-### PowerToys Command Palette extensions — Windows, C#/.NET, WinUI 3
+### Windows
 
-On the Microsoft Store and WinGet. 13K+ downloads.
+Extensions for PowerToys Command Palette, on the Microsoft Store and WinGet. 13K+ downloads so far.
 
--   **ADB Extension:** common ADB operations from the command palette. 10K+ downloads.
--   **Markets:** stock, crypto and currency data on the dock, with watchlist, portfolio and news.
--   **Agents Panel:** Claude Code, Codex and Copilot quota on the dock.
+-   **ADB Extension:** common ADB commands from the command palette, because I kept typing the same ones in the terminal. 10K+ downloads.
+-   **Markets:** stocks, crypto and currencies on the dock.
+-   **Agents Panel:** how much of your Claude Code, Codex and Copilot quota you've burned.
 -   **Visualizer:** a live audio visualizer on the dock.
 
-### Kotlin and web
+### Android and web
 
--   **Deckard:** an on-device AI-slop detector for Android (OCR or the accessibility tree, a local Gemma model, Compose in a system overlay).
--   **DogeClock:** a desktop clock in Kotlin Multiplatform and Compose Desktop.
--   **This site and its services:** Astro on Railway, plus small Ktor, Flask and Node services (feature flags, the claps API, the hit counter).
+-   **Deckard:** an AI-slop detector for Android. It reads the screen and a local Gemma model decides if it's slop.
+-   **DogeClock:** a desktop clock in Kotlin Multiplatform, rewriting a 100-line PowerShell script because it had to be done.
+-   **This site:** Astro on Railway, plus the small services behind it (feature flags in Ktor, the beer button in Flask, a hit counter).
 
 ## Education
 
@@ -105,11 +105,11 @@ On the Microsoft Store and WinGet. 13K+ downloads.
 
 ## Talks, Writing and Recognition
 
--   **Google:** JET's Android 16 Live Updates work was showcased at Google I/O 2026, twice on the Android Developers Blog and on The Keyword (2026).
--   **Talk:** "Fighting AI slop with anti-slop", The Android Circuit, GDG London (July 2026), hosted at JET's London office.
--   **JET engineering blog:** Extending detekt for Android at JET (2024), Live Updates and Progress notifications for Android 16 at JET (2025), Remote Compose looks promising (2026).
--   **Newsletters:** featured 10 times in Android Weekly and jetc.dev (2023–2026).
--   **Blog:** 30+ technical posts since 2019 on costafotiadis.com: Jetpack Compose, Dagger/Hilt, static analysis, Kotlin Multiplatform. Full list with links: [costafotiadis.com/elsewhere](https://www.costafotiadis.com/elsewhere/).
+-   Google showed JET's Live Updates work at Google I/O 2026, and again on the Android Developers Blog and The Keyword.
+-   Talk: "Fighting AI slop with anti-slop" at The Android Circuit, GDG London, July 2026.
+-   Three posts on the JET engineering blog: detekt (2024), Live Updates (2025) and Remote Compose (2026).
+-   Featured 10 times in Android Weekly and jetc.dev since 2023.
+-   30+ posts on costafotiadis.com since 2019, mostly Jetpack Compose, Dagger/Hilt, static analysis and Kotlin Multiplatform. All of it with links: [costafotiadis.com/elsewhere](https://www.costafotiadis.com/elsewhere/).
 
 ## Other
 
