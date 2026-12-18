@@ -62,7 +62,35 @@ _Pari-mutuel (tote) wagering systems for horse racing_
 **2013 – Present**
 
 -   Began as a self-taught indie developer, self-publishing my own apps on Google Play (Anime Soundboard, Plenty of Cats, and others) — still maintained as a testbed for new tech.
--   Currently self-publish two open-source C#/.NET WinUI apps on the Microsoft Store — **ADB Extension** (Android device management) and **Markets Extension** (market tracking) for PowerToys Command Palette — owning the full lifecycle solo, from design and development to packaging and store distribution.
+-   Publish open-source tools on the Microsoft Store, WinGet and the Omarchy plugin marketplace, owning each one solo from design to store release (see Open Source).
+
+## Open Source
+
+All on [github.com/CostaFot](https://github.com/CostaFot), with demos at [costafotiadis.com/projects](https://www.costafotiadis.com/projects/).
+
+### Omarchy plugins — Linux (Arch, Hyprland), QML
+
+Most on the Omarchy plugin marketplace.
+
+-   **Android Dev:** devices, packages, developer toggles, screen recording, the emulator, scrcpy and wireless debugging by QR code, from the bar.
+-   **Markets:** stocks, crypto and currencies in the bar, with a keyboard-driven panel for watchlist, portfolio and charts.
+-   **Inappropriate Clippy:** Clippy walks the bar and talks back; slaps go to a global leaderboard.
+-   **Always-On Display**, **Autoduck** (mutes the music tab while another tab plays audio), **Yeet** (share to Telegram and Viber from the bar).
+
+### PowerToys Command Palette extensions — Windows, C#/.NET, WinUI 3
+
+On the Microsoft Store and WinGet. 13K+ downloads.
+
+-   **ADB Extension:** common ADB operations from the command palette. 10K+ downloads.
+-   **Markets:** stock, crypto and currency data on the dock, with watchlist, portfolio and news.
+-   **Agents Panel:** Claude Code, Codex and Copilot quota on the dock.
+-   **Visualizer:** a live audio visualizer on the dock.
+
+### Kotlin and web
+
+-   **Deckard:** an on-device AI-slop detector for Android (OCR or the accessibility tree, a local Gemma model, Compose in a system overlay).
+-   **DogeClock:** a desktop clock in Kotlin Multiplatform and Compose Desktop.
+-   **This site and its services:** Astro on Railway, plus small Ktor, Flask and Node services (feature flags, the claps API, the hit counter).
 
 ## Education
 
