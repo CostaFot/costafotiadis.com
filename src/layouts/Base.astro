@@ -27,6 +27,9 @@ interface Props {
 }
 const { title, description = SITE.description, image, type = 'website', published, updated, home = false, markdown, noindex = false, jsonld } = Astro.props;
 const fullTitle = title ? `${title} — ${SITE.title}` : 'costafotiadis.com';
+// The title a shared link shows: a post's headline stands on its own, any other page
+// ("Me", "Resume", "Lab") gets the name after it, and the homepage is the name.
+const shareTitle = !title ? SITE.title : type === 'article' ? title : `${title} — ${SITE.title}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 // Pages without a picture of their own share the face card (the one /me/ and /resume/ set).
 const ogImage = image ?? new URL('/images/2026/12/me-card.jpg', SITE.url).href;
@@ -52,7 +55,7 @@ const defaultScheme = defaultSkin ? SKINS[defaultSkin] : DEFAULT_THEME === 'auto
     {BUILD.sha && <meta name="build" content={BUILD.sha} />}
     <meta property="og:site_name" content={SITE.title} />
     <meta property="og:type" content={type} />
-    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:title" content={shareTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
@@ -60,7 +63,7 @@ const defaultScheme = defaultSkin ? SKINS[defaultSkin] : DEFAULT_THEME === 'auto
     {updated && <meta property="article:modified_time" content={updated.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content={SITE.twitter} />
-    <meta name="twitter:title" content={title ?? SITE.title} />
+    <meta name="twitter:title" content={shareTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     {jsonld && <script type="application/ld+json" is:inline set:html={ldJson(jsonld)} />}
