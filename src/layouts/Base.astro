@@ -28,7 +28,8 @@ interface Props {
 const { title, description = SITE.description, image, type = 'website', published, updated, home = false, markdown, noindex = false, jsonld } = Astro.props;
 const fullTitle = title ? `${title} — ${SITE.title}` : 'costafotiadis.com';
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
-const ogImage = image ?? new URL('/images/thumbnail/Gemini_Generated_Image_hejjiehejjiehejj-3.png', SITE.url).href;
+// Pages without a picture of their own share the face card (the one /me/ and /resume/ set).
+const ogImage = image ?? new URL('/images/2026/12/me-card.jpg', SITE.url).href;
 const path = Astro.url.pathname;
 // the default theme, on <html> from the start (see DEFAULT_THEME)
 const defaultSkin = Object.hasOwn(SKINS, DEFAULT_THEME) ? DEFAULT_THEME : undefined;
