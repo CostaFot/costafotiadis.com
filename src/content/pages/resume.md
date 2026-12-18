@@ -14,7 +14,7 @@ original_url: https://www.costafotiadis.com/resume/
 
 Bristol, UK · [costafotiadis@proton.me](mailto:costafotiadis@proton.me) · [linkedin.com/in/costafotiadis](https://linkedin.com/in/costafotiadis) · [github.com/CostaFot](https://github.com/CostaFot) · [costafotiadis.com](https://costafotiadis.com)
 
-Senior Android Engineer with more than a decade building Android apps — most recently on Just Eat Takeaway.com's consumer app (10M+ MAU), where I co-author the company's cross-app Compose design system and own much of its platform tooling. Specialising in platform engineering, developer experience, and early adoption of new Android capabilities; technical writing featured in Android Weekly and platform work featured at Google I/O.
+Senior Android Engineer with more than a decade building Android apps — most recently on Just Eat Takeaway.com's consumer app (10M+ MAU), where I co-author the company's cross-app Compose design system and own much of its platform tooling. Specialising in platform engineering, developer experience, and early adoption of new Android capabilities; technical writing featured in Android Weekly and jetc.dev, Live Updates work showcased by Google at I/O 2026, and a GDG London talk.
 
 ## Work Experience
 
@@ -36,6 +36,7 @@ Kotlin monorepo of millions of lines and hundreds of modules, shipping 16 brande
 -   Serve on the **release-manager rota for the bi-weekly release train** (~20–30% of my time) — averted a Google Play takedown by driving an urgent PayPal/Braintree SDK upgrade with the vendor, and halted staged rollouts early (wakelock and ANR regressions) before they reached users.
 -   Keep **production healthy** through extensive logging, automated alerts, and PagerDuty on-call — e.g. diagnosing a Firebase Analytics regression that was silently degrading targeting for €70–100K/day of UK ad spend.
 -   Core interviewer for the Android **hiring pipeline** — hundreds of technical interviews, trained 5 engineers to run the loop, and provided structured feedback that helped hire 15 Android engineers across consumer and ventures teams.
+-   **Represent JET externally:** posts on the JET engineering blog, a GDG London talk, and direct work with Google's Android team on Live Updates, which Google showcased at I/O 2026.
 
 ### Android Engineer — Just Eat
 
@@ -74,11 +75,13 @@ _Pari-mutuel (tote) wagering systems for horse racing_
 -   **Quality & CI:** GitHub Actions (previously Jenkins, TeamCity), Firebase Test Lab, Roborazzi, detekt & Android Lint (custom rules), SonarQube, Gradle modularisation, feature flags & staged rollouts, Datadog/Kibana observability
 -   **Beyond Android:** Myriads of web frameworks, Kotlin Multiplatform, C#/.NET WinUI 3, PowerToys Command Palette extensions, Chrome extensions.
 
-## Writing and Recognition
+## Talks, Writing and Recognition
 
--   Semi regularly featured in Android Weekly, e.g. "Injecting Composables with Dagger without losing it" featured in Android Weekly #624 (2024).
--   Android 16 Live Updates work at JET featured at Google I/O and shared by Google's official Android Developers channels (2025).
--   25+ technical articles since 2020 on costafotiadis.com and the JET engineering blog — Jetpack Compose internals, Dagger/Hilt, static analysis, Kotlin Multiplatform.
+-   **Google:** JET's Android 16 Live Updates work was showcased at Google I/O 2026, twice on the Android Developers Blog and on The Keyword (2026).
+-   **Talk:** "Fighting AI slop with anti-slop", The Android Circuit, GDG London (July 2026), hosted at JET's London office.
+-   **JET engineering blog:** Extending detekt for Android at JET (2024), Live Updates and Progress notifications for Android 16 at JET (2025), Remote Compose looks promising (2026).
+-   **Newsletters:** featured 10 times in Android Weekly and jetc.dev (2023–2026).
+-   **Blog:** 30+ technical posts since 2019 on costafotiadis.com: Jetpack Compose, Dagger/Hilt, static analysis, Kotlin Multiplatform. Full list with links: [costafotiadis.com/elsewhere](https://www.costafotiadis.com/elsewhere/).
 
 ## Other
 

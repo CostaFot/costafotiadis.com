@@ -49,7 +49,7 @@ body = body.replace(
 
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>${name} CV</title><style>
-@page { size: A4; margin: 11mm 13mm 12mm; }
+@page { size: A4; margin: 10mm 13mm 10mm; }
 :root { --blue: #1f5a96; --muted: #555; }
 * { box-sizing: border-box; }
 body { margin: 0; font: 8.6pt/1.36 "Noto Sans", "Liberation Sans", sans-serif; color: #1a1a1a; }
