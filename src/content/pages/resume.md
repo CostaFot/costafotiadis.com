@@ -79,9 +79,9 @@ Plugins for the Omarchy desktop, most of them on its plugin marketplace.
 
 ### Windows
 
-Extensions for PowerToys Command Palette, on the Microsoft Store and WinGet. 13K+ downloads so far.
+Extensions for PowerToys Command Palette, on the Microsoft Store and WinGet.
 
--   **ADB Extension:** common ADB commands from the command palette, because I kept typing the same ones in the terminal. 10K+ downloads.
+-   **ADB Extension:** common ADB commands from the command palette, because I kept typing the same ones in the terminal.
 -   **Markets:** stocks, crypto and currencies on the dock.
 -   **Agents Panel:** how much of your Claude Code, Codex and Copilot quota you've burned.
 -   **Visualizer:** a live audio visualizer on the dock.
@@ -108,8 +108,8 @@ Extensions for PowerToys Command Palette, on the Microsoft Store and WinGet. 13K
 -   Google showed JET's Live Updates work at Google I/O 2026, and again on the Android Developers Blog and The Keyword.
 -   Talk: "Fighting AI slop with anti-slop" at The Android Circuit, GDG London, July 2026.
 -   Three posts on the JET engineering blog: detekt (2024), Live Updates (2025) and Remote Compose (2026).
--   Featured 10 times in Android Weekly and jetc.dev since 2023.
--   30+ posts on costafotiadis.com since 2019, mostly Jetpack Compose, Dagger/Hilt, static analysis and Kotlin Multiplatform. All of it with links: [costafotiadis.com/elsewhere](https://www.costafotiadis.com/elsewhere/).
+-   Semi regularly featured in Android Weekly and jetc.dev.
+-   Blogging on costafotiadis.com since 2019, mostly Jetpack Compose, Dagger/Hilt, static analysis and Kotlin Multiplatform. All of it with links: [costafotiadis.com/elsewhere](https://www.costafotiadis.com/elsewhere/).
 
 ## Other
 
