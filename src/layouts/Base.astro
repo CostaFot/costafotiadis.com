@@ -32,7 +32,7 @@ const fullTitle = title ? `${title} — ${SITE.title}` : 'costafotiadis.com';
 const shareTitle = !title ? SITE.title : type === 'article' ? title : `${title} — ${SITE.title}`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 // Pages without a picture of their own share the face card (the one /me/ and /resume/ set).
-const ogImage = image ?? new URL('/images/2026/12/me-card.jpg', SITE.url).href;
+const ogImage = image ?? new URL('/images/2026/12/me-card-mobile.jpg', SITE.url).href;
 const path = Astro.url.pathname;
 // the default theme, on <html> from the start (see DEFAULT_THEME)
 const defaultSkin = Object.hasOwn(SKINS, DEFAULT_THEME) ? DEFAULT_THEME : undefined;
