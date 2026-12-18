@@ -26,7 +26,7 @@ groups:
         alt: The droid in the Omarchy bar lights up as a phone connects, then the panel opens a scrcpy mirror with its strip of keys, flips Layout bounds on the phone, a recording starts and stops from the strip, and the cable comes out
         links:
           - { label: GitHub, href: https://github.com/CostaFot/omarchy-android-dev }
-          - { label: Marketplace, href: https://plugins.omarchy.org/plugin.html?id=costafot.android-dev }
+          - { label: Marketplace, href: https://plugins.omarchy.org/plugin.html?id=costafot.omarchy-android-dev }
       - title: Inappropriate Clippy
         blurb: Clippy as-a-plugin, on the Omarchy bar. He walks, parks between your widgets and mouths off every few minutes. You can slap him, drag him around, or fling him off the end of the bar. He gets a last word in.
         image: ../../images/2026/09/clippy-showcase.jpg
@@ -43,7 +43,7 @@ groups:
         alt: The Markets strip ticking in the Omarchy bar, then the panel searching for apple, opening AAPL's chart and adding it to the watchlist, Escape back out, and a middle click refreshing the strip redder
         links:
           - { label: GitHub, href: https://github.com/CostaFot/omarchy-markets }
-          - { label: Marketplace, href: https://plugins.omarchy.org/plugin.html?id=costafot.markets }
+          - { label: Marketplace, href: https://plugins.omarchy.org/plugin.html?id=costafot.omarchy-markets }
       - title: Always-On Display
         blurb: Always-on display for Linux. I use Arch btw.
         image: ../../images/2026/11/aod-showcase.jpg
