@@ -346,6 +346,8 @@ Porkbun zone (nameservers `maceio`/`curitiba`/`salvador`/`fortaleza.ns.porkbun.c
 | `costafotiadis.com` | ALIAS | `rlak2wtn.up.railway.app` |
 | `www` | CNAME | `xol7sq7i.up.railway.app` |
 | `graveyard` | CNAME | `1mkedneh.up.railway.app` (the `clippy-leaderboard` service, project `6bfd39be-c83c-4baf-9917-011ae6bc7f8c`; carried over by hand) |
+| `apk-stream` | CNAME | `3cuscuuj.up.railway.app` (the `frontdoor` service in the `apk-stream` project `c10f0f4e-758b-45ff-b493-8bd29fa8ff36`, production; added 2026-12-20) |
+| `_railway-verify.apk-stream` | TXT | `railway-verify=…` (Railway's ownership check for `apk-stream`) |
 | `costafotiadis.com` | TXT | `google-site-verification=…` |
 | `_railway-verify` | TXT | `railway-verify=…` — a leftover from when the apex domain was first added; Railway does not ask for it any more (its status call lists only the ALIAS as required) and the domain object it was issued for no longer exists. Harmless, and safe to delete whenever. |
 
