@@ -65,9 +65,16 @@ groups:
         links:
           - { label: GitHub, href: https://github.com/CostaFot/omarchy-autoduck }
           - { label: Marketplace, href: https://plugins.omarchy.org/plugin.html?id=costafot.autoduck }
-  - name: bb
+  - name: Agents
     note: plugins
     projects:
+      - title: Clippy for Claude Code
+        blurb: Clippy in the band above your Claude Code prompt, heckling you and your agent. Same paperclip as the Omarchy one, same lines, same graveyard.
+        image: ../../images/2026/12/claude-clippy.png
+        alt: "Clippy above the Claude Code prompt after the agent ran a sudo command: It looks like you're giving the robot root. Want help writing the incident report? Slap, Kill and Hide buttons under it"
+        focus: left bottom
+        links:
+          - { label: GitHub, href: https://github.com/CostaFot/claude-inappropriate-clippy }
       - title: VCS Widget
         blurb: IntelliJ-style VCS popup, commit dialog and log, inside bb.
         image: ../../images/2026/09/vcs-widget-preview.png
@@ -120,6 +127,14 @@ groups:
   - name: Android
     note: apps
     projects:
+      - title: apk-stream
+        blurb: "An Android device on the browser. Kind of. No emulator: `apksim`, a hidden command in the Android CLI, runs Android 17 as a plain Linux process. The screen comes to you as video, your taps go the other way."
+        image: ../../images/2026/12/apk-stream-showcase.jpg
+        video: /projects/apk-stream-showcase.mp4
+        alt: The Not a Phone sample app starts in a browser tab in 5.2 seconds, then a cursor paints every square of its touch test
+        links:
+          - { label: apk-stream.costafotiadis.com, href: "https://apk-stream.costafotiadis.com/" }
+          - { label: GitHub, href: https://github.com/CostaFot/apk-stream }
       - title: Deckard
         blurb: An AI-slop detector for Android. A floating Deckard reads the text on the current screen, through the accessibility tree or on-device OCR, and a local Gemma decides whether it is slop. Compose UI in a system overlay.
         image: ../../images/2026/09/deckard-verdicts.png
