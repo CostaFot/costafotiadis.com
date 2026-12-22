@@ -102,7 +102,7 @@ export function thingsMarkdown(things: Thing[]): string {
   ].join('\n\n') + '\n';
 }
 
-const AGENTS_TOO = 'An agent can draw one for the person it is working for; the page has the format.';
+const AGENTS_TOO = 'Would your human like one? You draw, they pick the name; the page has the format.';
 
 // The guestbook: a line per beer mat. Names and lines are strangers' text, so
 // anything Markdown would read as a link, an image or formatting is escaped.
