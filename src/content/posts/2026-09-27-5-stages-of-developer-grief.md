@@ -14,11 +14,11 @@ Now that most of us are fully in the "Acceptance" stage, I thought it would be f
 
 Image generation was the first to actually get quite good. *DALL·E 2*, *Midjourney* and others that have long been forgotten. I distinctly remember **paying** for *Midjourney* and having a mini-psychotic episode generating 100 images of questionable art late at night.
 
+![Will Smith eating spaghetti, the 2023 AI-generated video](../../images/2026/09/spaghetti.gif)
+
 It didn't last long. Once the novelty wore off I put it on the side as a fun little experiment and nothing more. Meanwhile, artists were, unbeknownst to me, speedrunning the stages of grief. 💀
 
 Then came the Will Smith spaghetti memes. It was fun, if a little bit scary. No one really knew what to make of it besides memeing about it.
-
-![Will Smith eating spaghetti, the 2023 AI-generated video](../../images/2026/09/spaghetti.gif)
 
 ## #2. Anger
 
