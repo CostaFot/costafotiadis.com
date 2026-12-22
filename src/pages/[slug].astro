@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
 import ShareBar from '../components/ShareBar.astro';
 import Claps from '../components/Claps.astro';
-import Climb from '../components/Climb.astro';
+import Drop from '../components/Drop.astro';
 import Views from '../components/Views.astro';
 import { viewsFor } from '../lib/views';
 import Projects from '../components/Projects.astro';
@@ -89,6 +89,7 @@ const ownH1 = kind === 'page' && /^# /m.test(entry.body ?? '');
           {gags.length > 0 && (
             <button type="button" class="eggs" data-total={gags.length} data-done={entry.data.eggs_done} hidden title="Easter eggs found on this page. Click for the next one.">🥚 <span class="n">0</span>/{gags.length}</button>
           )}
+          <Drop />
           {SHOW_VIEWS && <Views slug={entry.data.slug} views={views} />}
           {verdict && (
             <details class="verdict-box" data-verdict={verdict.prediction_short}>
@@ -143,10 +144,7 @@ const ownH1 = kind === 'page' && /^# /m.test(entry.body ?? '');
 
     {kind === 'post' && (
       <footer class="post-foot">
-        <div class="share-row">
-          <Claps url={`${SITE.url}/${entry.data.slug}`} />
-          <Climb />
-        </div>
+        <Claps url={`${SITE.url}/${entry.data.slug}`} />
         <ShareBar title={entry.data.title} url={canonical} />
       </footer>
     )}

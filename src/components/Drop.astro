@@ -1,0 +1,21 @@
+---
+// The post as a level (src/lib/drop/): a text cursor with legs falls from this
+// button through the words to the beer button at the end, with the garbage
+// collector eating the page behind it. The game is fetched on the click;
+// without JS there is no button.
+---
+<button type="button" class="drop" title="A small game: fall through the post before it is deleted" hidden>🎮 <span>play</span></button>
+
+<style>
+  .drop { padding: 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; }
+  .drop[hidden] { display: none; }
+  .drop span { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.25em; }
+  .drop:hover { color: var(--accent-text); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.drop').forEach((btn) => {
+    btn.hidden = false;
+    btn.addEventListener('click', async () => (await import('../lib/drop/drop')).play(btn));
+  });
+</script>

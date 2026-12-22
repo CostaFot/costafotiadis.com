@@ -1,11 +1,11 @@
 // The game's noises, made on the spot out of single oscillators, so there is
 // nothing to download. The context is made inside the click that starts a run.
 let ctx: AudioContext | undefined;
-let on = (() => { try { return localStorage.getItem('climb:sound') !== 'off'; } catch { return true; } })();
+let on = (() => { try { return localStorage.getItem('drop:sound') !== 'off'; } catch { return true; } })();
 
 export const toggle = () => {
   on = !on;
-  try { localStorage.setItem('climb:sound', on ? 'on' : 'off'); } catch { /* private window */ }
+  try { localStorage.setItem('drop:sound', on ? 'on' : 'off'); } catch { /* private window */ }
   return on;
 };
 export const isOn = () => on;
@@ -24,11 +24,11 @@ function blip(f: number, to: number, at: number, len: number, vol: number, type:
   o.stop(t + len);
 }
 
+// Words come thick and fast, so they only tick, each at its own pitch.
 export const fx = {
-  jump: () => blip(260, 520, 0, 0.11, 0.07),
-  again: () => blip(380, 760, 0, 0.12, 0.06),
-  land: () => blip(150, 90, 0, 0.05, 0.06),
-  spring: () => { blip(220, 1100, 0, 0.26, 0.1); blip(330, 1650, 0.03, 0.22, 0.04, 'sine'); },
+  smash: () => { const f = 170 + Math.random() * 130; blip(f, f * 0.55, 0, 0.05, 0.05); },
+  land: () => blip(130, 80, 0, 0.07, 0.07),
+  bounce: () => { blip(220, 900, 0, 0.22, 0.09); blip(330, 1350, 0.03, 0.18, 0.04, 'sine'); },
   beer: () => { blip(1250, 1250, 0, 0.07, 0.06, 'sine'); blip(1870, 1870, 0.06, 0.2, 0.06, 'sine'); },
   win: () => [392, 494, 587, 784].forEach((f, i) => blip(f, f, i * 0.09, i === 3 ? 0.5 : 0.14, 0.09)),
   collected: () => { blip(420, 60, 0, 0.55, 0.1); blip(210, 38, 0.05, 0.6, 0.06, 'sawtooth'); },
