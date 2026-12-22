@@ -1,7 +1,7 @@
 // Headless Brave over the DevTools protocol, for checking a gag frame by frame.
 //
 //   node scripts/shot.mjs --url http://localhost:3000/glide-review/ --port 9311 \
-//     [--w 1280 --h 800] [--theme light|dark|geocities|win95] [--reduce] [--wait 800] \
+//     [--w 1280 --h 800] [--theme light|dark|geocities|win95] [--reduce] [--touch] [--wait 800] \
 //     --js "<expr run before shot 1>" --out a.png  --js "<expr before shot 2>" --out b.png ...
 //
 // Each --out is one screenshot, taken after the --js given before it (if any)
@@ -18,12 +18,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const args = process.argv.slice(2);
-const opt = { w: 1280, h: 800, port: 9311, wait: 800, theme: '', reduce: false, url: '' };
+const opt = { w: 1280, h: 800, port: 9311, wait: 800, theme: '', reduce: false, touch: false, url: '' };
 const steps = [];
 let pendingJs;
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--reduce') opt.reduce = true;
+  else if (a === '--touch') opt.touch = true;
   else if (a === '--js') pendingJs = args[++i];
   else if (a === '--out') { steps.push({ js: pendingJs, out: args[++i] }); pendingJs = undefined; }
   else if (a.startsWith('--')) opt[a.slice(2)] = args[++i];
@@ -76,6 +77,7 @@ await send('Page.enable');
 await send('Runtime.enable');
 await send('Log.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: +opt.w, height: +opt.h, deviceScaleFactor: 1, mobile: +opt.w < 600 });
+if (opt.touch) await send('Emulation.setTouchEmulationEnabled', { enabled: true });
 if (opt.reduce) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
 let wait = loaded();

@@ -1,0 +1,20 @@
+---
+// The post as a level (src/lib/climb/): a text cursor climbs its words from
+// this button to the title while the garbage collector eats the page from
+// below. The game is fetched on the click; without JS there is no button.
+---
+<button type="button" class="pill climb" data-pagefind-ignore hidden><span class="caret" aria-hidden="true"></span>Play this post</button>
+
+<style>
+  .climb[hidden] { display: none; }
+  .caret { width: 3px; height: 1.05em; border-radius: 1px; background: var(--accent); animation: blink 1.06s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.climb').forEach((btn) => {
+    btn.hidden = false;
+    btn.addEventListener('click', async () => (await import('../lib/climb/climb')).play(btn));
+  });
+</script>
