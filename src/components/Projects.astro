@@ -16,6 +16,11 @@
 // its name over it and every window open, so nothing is only reachable by
 // script. The inline script under the markup switches the desktop on before
 // it paints; the module script at the bottom runs it.
+//
+// On a wide screen there is a room around it (src/lib/room/): the page opens on
+// the desktop, the camera pulls back until that is on a monitor on a 3D desk,
+// and scrolling down goes back in. `.stage` is the length of that scroll, `.pin`
+// is what stays put for it, and the site's header floats over both.
 import type { CollectionEntry } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import { deskData, statsLines, tollLines, type Line } from '../lib/desk';
@@ -79,6 +84,9 @@ const CLOCK = { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', mon
 const now = new Date();
 const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', CLOCK).formatToParts(now).map((x) => [x.type, x.value]));
 ---
+<div class="stage" data-if="(min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference)">
+<div class="pin">
+<button type="button" class="enter"><span aria-hidden="true">↓</span> scroll or click to look inside</button>
 <section class="desk" aria-label="Side projects, as an Omarchy desktop">
   <div class="bar">
     <button type="button" class="logo" aria-label="Launcher" title="Launcher (Ctrl+Space)" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">{'\uE900'}</span></button>
@@ -161,7 +169,28 @@ const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', CLOCK).formatToPar
     </section>
   ))}
 </section>
-<script is:inline>document.currentScript.previousElementSibling.classList.add('live');</script>
+<script is:inline>
+  document.currentScript.previousElementSibling.classList.add('live');
+  // The room's scroll has to be there before the first paint, or the footer jumps.
+  // `inside`: a link to one window, which opens on that window and not the desk.
+  // `again`: the pull-back has played in this tab, so nothing shows until the desk does.
+  {
+    const stage = document.currentScript.closest('.stage');
+    if (matchMedia(stage.dataset.if).matches && window.WebGL2RenderingContext && !navigator.connection?.saveData) {
+      stage.classList.add('deep');
+      const fresh = (performance.getEntriesByType('navigation')[0]?.type ?? 'navigate') === 'navigate';
+      let last = null;
+      try { last = sessionStorage.getItem('room'); } catch {}
+      if (fresh && document.getElementById(location.hash.slice(1))?.closest('.desk')) stage.classList.add('inside');
+      else if (last && (fresh || last === 'out')) stage.classList.add('again');
+    }
+  }
+</script>
+<canvas class="room" aria-hidden="true"></canvas>
+<p class="tip" aria-hidden="true" hidden></p>
+<button type="button" class="leave"><span aria-hidden="true">↑</span> back to the desk</button>
+</div>
+</div>
 
 <style>
   @font-face {
@@ -475,6 +504,62 @@ const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', CLOCK).formatToPar
     }
   }
 
+  /* ---- the room around it: src/lib/room/ draws it, this only gives it space.
+     The canvas goes over the desktop with a hole where the monitor's glass is */
+  .room, .tip, .enter, .leave { display: none; }
+  .stage { --pin-h: max(100vh, 48rem); }
+  .deep { height: calc(var(--pin-h) + 110vh); }
+  .deep .pin { position: sticky; top: 0; height: var(--pin-h); box-sizing: border-box; padding-top: var(--mast); display: flow-root; }
+  .deep .room { display: block; position: absolute; z-index: 2; top: 0; left: 0; visibility: hidden; pointer-events: none; opacity: var(--room, 0); }
+  .deep .out .room { visibility: visible; }
+  .deep .out .desk { transform-origin: 0 0; border-radius: 0; }
+  .deep :is(.win, .ws) { scroll-margin-top: calc(var(--mast) + 2rem + var(--bar-h) + var(--out)); } /* where they already are: a link to one must not move the page */
+  .deep .tip:not([hidden]) {
+    display: block; position: absolute; z-index: 3; top: 0; left: 0; margin: 0; padding: 0.4rem 0.6rem; pointer-events: none;
+    font: 500 0.75rem/1 "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace; white-space: nowrap;
+    color: #c0caf5; background: #1a1b26; border: 1px solid #7aa2f7;
+  }
+  .deep.ready .enter {
+    display: block; position: absolute; z-index: 3; top: 0; left: 0; margin: 0; padding: 0.6rem 0.85rem; cursor: pointer;
+    font: 500 0.8rem/1 "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace; white-space: nowrap;
+    color: #c0caf5; background: #1a1b26; border: 1px solid #7aa2f7; border-radius: 0; box-shadow: 0 6px 22px rgb(0 0 0 / 0.4);
+    opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s;
+  }
+  .deep.ready .enter.on { opacity: 1; visibility: visible; transition-duration: 0.25s; }
+  .enter:hover { background: #292e42; }
+  .enter span { display: inline-block; color: #7aa2f7; animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateY(3px); } }
+  .deep.ready .leave.on {
+    display: block; margin: 0.9rem auto 0; padding: 0.35rem 0.6rem; background: none; border: 0; cursor: pointer;
+    font: 400 0.8rem/1 var(--mono); color: var(--muted); transform: translateX(calc(var(--bleed) / 2));
+  }
+  .leave:hover { color: var(--accent-text); }
+  .deep.ready .out .leave { visibility: hidden; }
+  /* seen it before: the desk fades in, with no desktop first */
+  .deep.again :is(.desk, .room) { transition: opacity 0.45s; }
+  .deep.again:not(.ready) :is(.desk, .room) { opacity: 0; }
+
+  /* ---- the site's header floats over the room and leaves with it: header and
+     main share one cell, and the header is as tall as what is pinned */
+  .stage { --mast: 7.025rem; } /* what the header takes up, per skin */
+  :global([data-skin="geocities"]) .stage { --mast: 8.47rem; }
+  :global([data-skin="win95"]) .stage { --mast: 7rem; }
+  :global(.wrap:has(.stage.deep)) { display: grid; grid-template-columns: minmax(0, 1fr); padding-top: 0; }
+  :global(.wrap:has(.stage.deep)::before), :global(.wrap:has(.stage.deep) > .head), :global(.wrap:has(.stage.deep) > main) { grid-area: 1 / 1; align-self: start; min-width: 0; }
+  :global(.wrap:has(.stage.deep) > .head) {
+    position: sticky; z-index: 4; top: 0; height: max(100vh, 48rem); box-sizing: border-box; padding-top: 2rem; pointer-events: none;
+    margin-bottom: var(--under, 0px); /* the footer's height, or it would stay stuck over that too */
+  }
+  :global(.wrap:has(.stage.deep) > .head :is(a, button, summary, details, dialog)) { pointer-events: auto; }
+  /* Windows 95: the window is maximised, and keeps its title bar while the
+     page is pinned. None of it hangs in the room. */
+  :global([data-skin="win95"] body:has(.stage.deep)) { padding-top: 0; }
+  :global([data-skin="win95"] .wrap:has(.stage.deep) > .head) { padding-top: 21px; }
+  :global([data-skin="win95"] .wrap:has(.stage.deep)::before), :global([data-skin="win95"] .wrap:has(.stage.deep)::after) { position: sticky; z-index: 1; top: 3px; margin-top: 3px; }
+  :global([data-skin="win95"] .wrap:has(.stage.deep)::after) { grid-area: 1 / 1; align-self: start; justify-self: end; top: 5px; right: auto; margin: 5px calc(5px - var(--w95-px)) 0 0; }
+  :global([data-skin="win95"] .wrap:has(.pin.out)::before), :global([data-skin="win95"] .wrap:has(.pin.out)::after), :global([data-skin="win95"] .wrap:has(.pin.out) > .head::before) { visibility: hidden; }
+  :global(.wrap:has(.pin.out) > .head :is(nav, .tools, .tools button, summary)) { color: var(--fg); }
+
   /* ---- a phone: the monitor is portrait, so the master is on top and the
      stack tiles under it */
   @media (max-width: 40rem) {
@@ -514,7 +599,38 @@ const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', CLOCK).formatToPar
   import { fetchInstalls, statsLines, type Line } from '../lib/desk';
 
   const desk = document.querySelector<HTMLElement>('.desk.live');
-  if (desk) run(desk);
+  if (desk) {
+    run(desk);
+    room(desk);
+  }
+
+  // ---- the room: fetched at once, three.js and all, behind the desktop. If it
+  // cannot open, its scroll goes away and the page is the desktop alone.
+  function room(desk: HTMLElement) {
+    const stage = desk.closest<HTMLElement>('.stage.deep');
+    if (!stage) return;
+    const pin = desk.parentElement!;
+    const shut = () => stage.classList.remove('deep', 'ready', 'again', 'inside');
+    const has = (c: string) => stage.classList.contains(c);
+    const el = <T extends HTMLElement>(q: string) => pin.querySelector<T>(q)!;
+    const shown = performance.now();
+    const foot = document.querySelector<HTMLElement>('.foot');
+    if (foot) new ResizeObserver(() => foot.parentElement!.style.setProperty('--under', `${foot.getBoundingClientRect().bottom - stage.getBoundingClientRect().bottom}px`)).observe(foot);
+    const fits = matchMedia(stage.dataset.if!);
+    const open = () => import('../lib/room/room')
+      .then(({ openRoom }) => openRoom(
+        { stage, pin, desk, canvas: el<HTMLCanvasElement>('canvas.room'), tip: el('.tip'), enter: el('.enter'), leave: el('.leave') },
+        { inside: has('inside'), again: has('again'), shown }, shut,
+      ))
+      .then(({ close }) => {
+        const check = () => { if (!fits.matches) { close(); shut(); fits.removeEventListener('change', check); } };
+        fits.addEventListener('change', check);
+        stage.classList.add('ready');
+        check();
+      })
+      .catch((e) => { console.warn('[room]', e); shut(); });
+    open();
+  }
 
   function run(desk: HTMLElement) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -568,7 +684,7 @@ const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', CLOCK).formatToPar
       } else swap();
       // On a phone the master is on top: bring it into view.
       requestAnimationFrame(() => {
-        if (win.getBoundingClientRect().top < 0) win.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'auto' : 'smooth' });
+        if (!desk.style.transform && win.getBoundingClientRect().top < 0) win.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'auto' : 'smooth' });
       });
     }
 
@@ -609,6 +725,9 @@ const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', CLOCK).formatToPar
       land(to);
       if (hit && (e as MouseEvent).detail === 0) focusIn(to);
     });
+
+    // The things in the room open their own windows.
+    desk.addEventListener('desk:go', (e) => { const el = target(`#${(e as CustomEvent<string>).detail}`); if (el) { go(el, false); land(el); } });
 
     const fromHash = (animate: boolean) => { const el = target(location.hash); if (el) go(el, animate); };
     fromHash(false);
@@ -945,8 +1064,9 @@ const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', CLOCK).formatToPar
     // The free stretch of the bar, in desk pixels.
     function lane(): [number, number] {
       const d = desk.getBoundingClientRect();
-      const from = (wsName.offsetWidth ? wsName : tabs).getBoundingClientRect().right - d.left + 10;
-      const to = tray.getBoundingClientRect().left - d.left - btn.offsetWidth - 10;
+      const k = desk.offsetWidth / d.width || 1; // on the monitor in the room it is smaller than it is laid out
+      const from = ((wsName.offsetWidth ? wsName : tabs).getBoundingClientRect().right - d.left) * k + 10;
+      const to = (tray.getBoundingClientRect().left - d.left) * k - btn.offsetWidth - 10;
       return to > from ? [from, to] : [from, from];
     }
     function place(nx: number) {
