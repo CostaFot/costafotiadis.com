@@ -86,7 +86,7 @@ const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', CLOCK).formatToPar
 ---
 <div class="stage" data-if="(min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference)">
 <div class="pin">
-<button type="button" class="enter"><span aria-hidden="true">↓</span> scroll or click to look inside</button>
+<button type="button" class="look-in"><span aria-hidden="true">↓</span> scroll or click to look inside</button>
 <section class="desk" aria-label="Side projects, as an Omarchy desktop">
   <div class="bar">
     <button type="button" class="logo" aria-label="Launcher" title="Launcher (Ctrl+Space)" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">{'\uE900'}</span></button>
@@ -491,11 +491,11 @@ const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', CLOCK).formatToPar
     .live .ws.enter { animation: desk-slide 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
     .live .ws:not(.seen) .term .typed { width: 0; }
     .live .ws:not(.seen) .term :global(.ln) { visibility: hidden; }
-    .live .ws.seen .term .typed { animation: desk-type calc(var(--n) * 38ms) steps(var(--n)) 0.35s both; }
-    .live .ws.seen .term :global(.ln) { animation: desk-show 0.01s linear both; animation-delay: calc(0.6s + var(--n) * 38ms + var(--k) * 0.22s); }
+    .live .ws.seen:not(.told) .term .typed { animation: desk-type calc(var(--n) * 38ms) steps(var(--n)) 0.35s both; }
+    .live .ws.seen:not(.told) .term :global(.ln) { animation: desk-show 0.01s linear both; animation-delay: calc(0.6s + var(--n) * 38ms + var(--k) * 0.22s); }
     .live .cursor { animation: desk-blink 1s step-end infinite; }
     .live .ws:not(.seen) .doc .md { visibility: hidden; }
-    .live .ws.seen .doc .md { animation: desk-rise 0.35s ease-out both; animation-delay: calc(0.5s + var(--n) * 38ms); }
+    .live .ws.seen:not(.told) .doc .md { animation: desk-rise 0.35s ease-out both; animation-delay: calc(0.5s + var(--n) * 38ms); }
     .launcher:not([hidden]) .l-box { animation: desk-pop 0.14s ease-out both; }
     .desk.on::after {
       content: ""; position: absolute; z-index: 0; top: 4.5rem; right: 9rem; width: 90px; height: 1.6px; pointer-events: none;
@@ -506,7 +506,8 @@ const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', CLOCK).formatToPar
 
   /* ---- the room around it: src/lib/room/ draws it, this only gives it space.
      The canvas goes over the desktop with a hole where the monitor's glass is */
-  .room, .tip, .enter, .leave { display: none; }
+  /* not `.enter`: that is what a workspace sliding in carries, and it would get all of this */
+  .room, .tip, .look-in, .leave { display: none; }
   .stage { --pin-h: max(100vh, 48rem); }
   .deep { height: calc(var(--pin-h) + 110vh); }
   .deep .pin { position: sticky; top: 0; height: var(--pin-h); box-sizing: border-box; padding-top: var(--mast); display: flow-root; }
@@ -519,15 +520,15 @@ const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', CLOCK).formatToPar
     font: 500 0.75rem/1 "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace; white-space: nowrap;
     color: #c0caf5; background: #1a1b26; border: 1px solid #7aa2f7;
   }
-  .deep.ready .enter {
+  .deep.ready .look-in {
     display: block; position: absolute; z-index: 3; top: 0; left: 0; margin: 0; padding: 0.6rem 0.85rem; cursor: pointer;
     font: 500 0.8rem/1 "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace; white-space: nowrap;
     color: #c0caf5; background: #1a1b26; border: 1px solid #7aa2f7; border-radius: 0; box-shadow: 0 6px 22px rgb(0 0 0 / 0.4);
     opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s;
   }
-  .deep.ready .enter.on { opacity: 1; visibility: visible; transition-duration: 0.25s; }
-  .enter:hover { background: #292e42; }
-  .enter span { display: inline-block; color: #7aa2f7; animation: nudge 1.6s ease-in-out infinite; }
+  .deep.ready .look-in.on { opacity: 1; visibility: visible; transition-duration: 0.25s; }
+  .look-in:hover { background: #292e42; }
+  .look-in span { display: inline-block; color: #7aa2f7; animation: nudge 1.6s ease-in-out infinite; }
   @keyframes nudge { 50% { transform: translateY(3px); } }
   .deep.ready .leave.on {
     display: block; margin: 0.9rem auto 0; padding: 0.35rem 0.6rem; background: none; border: 0; cursor: pointer;
@@ -619,7 +620,7 @@ const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', CLOCK).formatToPar
     const fits = matchMedia(stage.dataset.if!);
     const open = () => import('../lib/room/room')
       .then(({ openRoom }) => openRoom(
-        { stage, pin, desk, canvas: el<HTMLCanvasElement>('canvas.room'), tip: el('.tip'), enter: el('.enter'), leave: el('.leave') },
+        { stage, pin, desk, canvas: el<HTMLCanvasElement>('canvas.room'), tip: el('.tip'), enter: el('.look-in'), leave: el('.leave') },
         { inside: has('inside'), again: has('again'), shown }, shut,
       ))
       .then(({ close }) => {
@@ -646,6 +647,7 @@ const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', CLOCK).formatToPar
       if (ws === cur) return;
       const dir = spaces.indexOf(ws) > spaces.indexOf(cur) ? 1 : -1;
       cur.classList.remove('cur', 'enter', 'pop');
+      if (cur.classList.contains('seen')) cur.classList.add('told'); // its terminals do not type again on the way back
       ws.classList.add('cur');
       cur = ws;
       tabs.forEach((t) => (t.hash === `#${ws.id}` ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
