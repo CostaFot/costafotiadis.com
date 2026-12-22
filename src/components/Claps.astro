@@ -7,7 +7,7 @@ interface Props { url: string }
 const { url } = Astro.props;
 ---
 <button type="button" class="pill claps" data-url={url} data-api={SITE.clapsApi} title="Buy the author a beer">🍺 <span class="lbl">…</span></button>
-<a class="pill leave-mat" href="/guestbook/" hidden>leave the mat too</a>
+<a class="pill leave-mat" href="/guestbook/" hidden>sign the guestbook</a>
 
 <script>
   const funny = ["Careful, don't get drunk! 🥴", "You've already bought a round!"];

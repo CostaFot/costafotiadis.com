@@ -10,7 +10,7 @@ const [mat] = (await matsOnTheTable()).mats;
   <a class="last-mat" href="/guestbook/" data-pagefind-ignore>
     <svg width="0" height="0" aria-hidden="true"><defs><path id="mat-rim" d={RIM_PATH} /></defs></svg>
     <span class="beermat" style={`--print:${PRINTS[mat.print] ?? PRINTS[0]}`} set:html={cardHtml(mat)} />
-    <span class="words"><q>{mat.line}</q> <span class="who">{signedBy(mat)}</span> <span class="yours">leave yours →</span></span>
+    <span class="words"><q>{mat.line}</q> <span class="who">{signedBy(mat)}</span> <span class="yours">sign the guestbook →</span></span>
   </a>
 )}
 
