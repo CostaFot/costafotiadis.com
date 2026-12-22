@@ -7,7 +7,6 @@ import Base from '../layouts/Base.astro';
 import ShareBar from '../components/ShareBar.astro';
 import Claps from '../components/Claps.astro';
 import LastMat from '../components/LastMat.astro';
-import { agentHello } from '../lib/guestbook-words';
 import Drop from '../components/Drop.astro';
 import Views from '../components/Views.astro';
 import { viewsFor } from '../lib/views';
@@ -61,7 +60,6 @@ const ogUrl = og ? new URL(og.src, SITE.url).href : undefined;
 const featured = kind === 'post' ? await featuredIn(entry.data.slug) : [];
 const verdict = kind === 'post' ? verdictFor(entry) : undefined;
 const draft = kind === 'post' && entry.data.draft;
-const dare = agentHello(entry.data.slug);
 const views = kind === 'post' ? await viewsFor(entry.data.slug) : undefined;
 // The hero as written in the frontmatter: image() only carries the built URL.
 const hero = kind === 'post' && entry.data.feature_image && entry.filePath
@@ -144,8 +142,6 @@ const ownH1 = kind === 'page' && /^# /m.test(entry.body ?? '');
     {gags.map(({ component: Gag, image }) => <Gag image={image} />)}
 
     {kind === 'page' && entry.data.elsewhere && <Elsewhere groups={await elsewhereGroups()} />}
-
-    {kind === 'post' && <p class="dare" data-pagefind-ignore>{dare.hello}{' '}<a href="/guestbook/">{dare.more}</a></p>}
 
     {kind === 'post' && (
       <footer class="post-foot">

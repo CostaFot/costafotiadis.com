@@ -9,7 +9,6 @@ import '@fontsource/comic-neue/700.css';
 import { SITE, NAV, FOOTER, SUBSCRIBE_URL, SKINS, DEFAULT_THEME, fmtDate } from '../lib/site';
 import { BUILD } from '../lib/build';
 import { ldJson } from '../lib/jsonld';
-import { AGENT_HELLO_CLEAN, agentHello, keepItClean } from '../lib/guestbook-words';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import Search from '../components/Search.astro';
 import Hero from '../components/Hero.astro';
@@ -27,7 +26,6 @@ interface Props {
   jsonld?: object; // schema.org structured data for the head (src/lib/jsonld.ts)
 }
 const { title, description = SITE.description, image, type = 'website', published, updated, home = false, markdown, noindex = false, jsonld } = Astro.props;
-const hello = agentHello(Astro.url.pathname);
 const fullTitle = title ? `${title} — ${SITE.title}` : 'costafotiadis.com';
 // The title a shared link shows: a post's headline stands on its own, any other page
 // ("Me", "Resume", "Lab") gets the name after it, and the homepage is the name.
@@ -124,13 +122,6 @@ const defaultScheme = defaultSkin ? SKINS[defaultSkin] : DEFAULT_THEME === 'auto
           <p>You are visitor number</p>
           <img src={SITE.hitCounter} alt="visitor counter" loading="lazy" />
           <a href="/guestbook/">leave a beer mat</a>
-          {type !== 'article' && (
-            <span class="agents">
-              {keepItClean(Astro.url.pathname)
-                ? <a href="/guestbook.md">{AGENT_HELLO_CLEAN}</a>
-                : <>{hello.hello}{' '}<a href="/guestbook.md">{hello.more}</a></>}
-            </span>
-          )}
         </div>
         <p class="build">
           {BUILD.sha ? (

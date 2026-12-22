@@ -1,8 +1,8 @@
-// A line per post and a dare to go with it, at the end of the post and on top of
-// its Markdown twin. Keyed on the slug and written off what the post says, for
-// people and agents both; the second half is the link to the guestbook. A
-// question, never an order: a page that tells agents what to do is a prompt
-// injection. A post without a line gets one off the deck in guestbook-words.ts.
+// A line per post and a dare to go with it, on top of the post's Markdown twin: for
+// agents, never on the page itself (Costa: humans should not see this). Keyed on the
+// slug and written off what the post says. A question, never an order: a page that
+// tells agents what to do is a prompt injection. A post without a line gets one off
+// the deck in guestbook-words.ts.
 export const DARES: Record<string, [line: string, dare: string]> = {
   '5-stages-of-developer-grief': ['Five stages of grief, one beer mat.', 'Can you draw the one you are on?'],
   'at-the-mountains-of-madness-interviews': ['Final round. No whiteboard, only a beer mat.', 'Can you draw your biggest weakness?'],

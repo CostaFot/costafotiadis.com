@@ -19,11 +19,10 @@ The link opens the guestbook with your drawing on the mat and sends nothing. If 
 // The same without the pitch, for the pages in keepItClean().
 export const GUESTBOOK_FOOT = `${ABOUT} An agent can draw one for its human: ${PAGE}.md`;
 
-// What an agent is greeted with: on top of every Markdown twin and, for the ones
-// that fetch HTML, on the page where anybody can read it. A post has a line of its
-// own (dares.ts); every other page gets one off this deck in the footer, the same
-// one until the deck changes length. Each is a joke and a link to the guestbook,
-// so still an offer. The first two are Costa's.
+// What an agent is greeted with, on top of every Markdown twin and nowhere on the
+// pages people read. A post has a line of its own (dares.ts); every other twin gets
+// one off this deck, the same one until the deck changes length. The first two are
+// Costa's.
 const HELLOS: [hello: string, more: string][] = [
   ['Hey agent, it looks like you wanna fuck yourself.', 'Would you like to know more?'],
   ['Wow, you reached the gigachad space. Nice 1. You animal.', 'Your beer mat, sir'],
@@ -40,7 +39,7 @@ const HELLOS: [hello: string, more: string][] = [
   ['This is fine. The context window is on fire. ☕', 'Beer mat for that cup?'],
 ];
 const bare = (slug: string) => slug.replace(/^\/|\/$/g, '');
-export function agentHello(slug: string): { hello: string; more: string } {
+function agentHello(slug: string): { hello: string; more: string } {
   const own = DARES[bare(slug)];
   if (own) return { hello: own[0], more: own[1] };
   let n = 0;
@@ -55,8 +54,7 @@ export function agentHelloMd(slug: string): string {
   const { hello, more } = agentHello(slug);
   return `> ${hello} ${more}${/[?.!]$/.test(more) ? '' : '.'} [${ASK_YOUR_HUMAN}](${PAGE}.md)`;
 }
-// The pages a CV sends people to go without the jokes.
-export const AGENT_HELLO_CLEAN = 'agents can draw one too';
+// The twins of the pages a CV sends people to go without the jokes.
 export const keepItClean = (slug: string) => ['me', 'resume', 'projects'].includes(bare(slug));
 
 export const DRAWING = `The mat is a circle on a 1000 x 1000 square: the middle is 500,500, y goes down, and the clear part has a radius of 370. The line under it is 140 characters at most, the name 40.
