@@ -69,7 +69,7 @@ groups:
     note: plugins
     projects:
       - title: Clippy for Claude Code
-        blurb: Clippy in the band above your Claude Code prompt, heckling you and your agent. Same paperclip as the Omarchy one, same lines, same graveyard.
+        blurb: Clippy in the band above the Claude Code prompt. He watches as you `sudo`.
         image: ../../images/2026/12/claude-clippy.png
         alt: "Clippy above the Claude Code prompt after the agent ran a sudo command: It looks like you're giving the robot root. Want help writing the incident report? Slap, Kill and Hide buttons under it"
         focus: left bottom
