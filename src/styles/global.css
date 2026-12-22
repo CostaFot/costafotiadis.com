@@ -429,6 +429,10 @@ html[data-vt="theme"]::view-transition-new(root) { animation: theme-reveal 0.55s
 /* share + claps row, at the end of every post */
 .post-foot { margin: 3rem 0 0 var(--rail); padding-top: 1.5rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
 .beer-row { margin: 0; }
+/* the line and the dare that lead to the guestbook (src/lib/dares.ts) */
+.dare { margin: 3rem 0 0 var(--rail); max-width: 32rem; font: 700 1.35rem/1.35 var(--display); letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
+.dare a { color: var(--accent-text); }
+.dare + .post-foot { margin-top: 2rem; }
 .beer-row .pill:not([hidden]) { margin: 0 0.5rem 0 0; }
 .pill.leave-mat { border-color: var(--accent); animation: leave-mat 0.4s ease-out; }
 .leave-mat[hidden] { display: none; }
@@ -478,6 +482,8 @@ html[data-vt="theme"]::view-transition-new(root) { animation: theme-reveal 0.55s
 .counter p { margin: 0 0 0.5rem; }
 .counter img { display: block; margin: 0 auto; height: 52px; width: auto; }
 .counter a { display: inline-block; margin-top: 0.6rem; text-decoration: underline; }
+.counter .agents { display: block; margin-top: 0.6rem; }
+.counter .agents a { margin-top: 0; }
 .build { margin: 1.5rem 0 0; text-align: center; }
 
 /* 404 / small pages */

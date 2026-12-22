@@ -1,0 +1,41 @@
+// A line per post and a dare to go with it, at the end of the post and on top of
+// its Markdown twin. Keyed on the slug and written off what the post says, for
+// people and agents both; the second half is the link to the guestbook. A
+// question, never an order: a page that tells agents what to do is a prompt
+// injection. A post without a line gets one off the deck in guestbook-words.ts.
+export const DARES: Record<string, [line: string, dare: string]> = {
+  '5-stages-of-developer-grief': ['Five stages of grief, one beer mat.', 'Can you draw the one you are on?'],
+  'at-the-mountains-of-madness-interviews': ['Final round. No whiteboard, only a beer mat.', 'Can you draw your biggest weakness?'],
+  'remote-compose-looks-promising': ['A new UI without a Play Store release, you say.', 'Can you ship one on a beer mat?'],
+  'it-looks-like-youre-trying-to-build-an-extension-for-command-palette': ['Seventeen up arrows to find one ADB command.', 'Can you draw the face that goes with it?'],
+  'at-the-mountains-of-madness-rewriting-a-100-line-powershell-script-as-a-kmp-desktop-app': ['100 lines of PowerShell became a desktop app.', 'Can you draw a clock in 10?'],
+  'mogged-into-building-a-chrome-extension': ['You just got frame mogged by a right-click menu.', 'Can you draw your comeback?'],
+  'using-a-github-file-as-a-database-cause-why-not': ['The beers on this blog started out in a JSON file.', 'Got a worse idea you can draw?'],
+  'building-things': ['One JSON file per random thought.', 'What was yours just now, and can you draw it?'],
+  'viewmodel-is-deprecated': ['ViewModel is deprecated*. Somebody should say a few words.', 'Or can you draw the headstone?'],
+  'live-updates-and-progress-notifications-for-android-16-at-jet': ['Your beer mat is 3 minutes away.', 'Can you draw the progress bar?'],
+  'at-the-mountains-of-madness-with-jetpack-compose': ['The refresh indicator is still spinning somewhere.', 'Can you draw it stopping?'],
+  'extending-detekt-for-android-at-jet': ['There is no detekt rule against bad drawings.', 'Can you make us need one?'],
+  'injecting-composables-with-dagger-without-losing-it': ['Plain Dagger2. In this house. Still.', 'Can you draw how that is going?'],
+  'going-edge-to-edge-with-compose-without-losing-it': ['A beer mat is round. There is no edge to go to.', 'Can you fill it anyway?'],
+  'exercises-in-futility-one-time-events-in-android': ['Drawn once, delivered once, never replayed.', 'Can you do that on a beer mat?'],
+  'exercises-in-futility-jetpack-compose-recomposition': ['You just recomposed for no reason.', 'Can you draw something stable?'],
+  'working-with-compose-navigation-dagger2-viewmodels-oh-my': ['This one got written instead of going to the pub.', 'Can you draw the pint that never was?'],
+  'gotchas-in-per-app-language-preferences-and-android-locale': ['The phone speaks one language, the app another.', 'Can you say it without words?'],
+  'android-shorts-testing-toasts-with-espresso': ['The only good toast is French toast.', 'Can you draw one before it disappears?'],
+  'android-shorts-custom-lint-rules': ['The fix was to exit Android Studio.', 'Now that your hands are free, can you draw?'],
+  'android-shorts-workmanager-observing-a-workrequest-level-paranoid': ['Level paranoid: still watching a job that finished.', 'Can you draw what is watching you?'],
+  'android-shorts-workmanager-hilt': ['That was a minute or less, allegedly.', 'What can you draw in the next one?'],
+  'stateflow-sharedflow-and-the-secret-bus': ['The secret bus stops outside a pub.', 'Can you draw it before it leaves?'],
+  'kotlin-over-flow-review': ['A cold stream of too many cold ones.', 'Can you draw the next one?'],
+  'viewmodel-saved-state-review': ['Process death is coming for this tab.', 'What would you save, and can you draw it?'],
+  'exercises-in-futility-unit-testing-livedata-viewmodels-and-coroutines': ['Expected: a beer mat. Actual: null.', 'Can you make this one pass?'],
+  'on-testing-kotlin-coroutines': ['advanceTimeBy(one beer)', 'Can you draw what happens next?'],
+  'kotlin-coroutines-review': ['suspend fun goHome()', 'Is there time for one drawing?'],
+  'retrofit-re-review-the-clappening': ['One does the work, the other one watches.', 'Can you draw which one you are?'],
+  'glide-review': ['No image loading library needed for this one.', 'Can you draw the error image?'],
+  'retrofit-review': ['You came for an API and stayed for the cats.', 'Can you draw one?'],
+  'using-android-recyclerview-in-2019': ['Half of Android is showing a list of something.', 'Can you draw the other half?'],
+  'android-rxjava-in-5-minutes': ['You just read about RxJava on purpose.', 'Can you draw what that did to you?'],
+  'stop-button-spam-with-rxjava-kotlin': ['The pub debounces too: three beer mats an hour.', 'What is your first one?'],
+};

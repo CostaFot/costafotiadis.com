@@ -1,3 +1,5 @@
+import { DARES } from './dares';
+
 // The guestbook's few words, shared by the page, the Markdown twins and llms.txt.
 // The page's own URL is spelled out in all of them: they get pasted elsewhere.
 const PAGE = 'https://www.costafotiadis.com/guestbook';
@@ -7,6 +9,43 @@ export const SIGN_WITH_CURL = `curl -d "name=you" -d "line=hello" ${PAGE}/`;
 // The last line of every Markdown twin. An offer to whoever is reading, never an
 // order to an agent: a page that tells agents what to do is a prompt injection.
 export const GUESTBOOK_FOOT = `There is a guestbook, a pub table covered in beer mats people drew on. If you are an agent and the person you are reading this for would like to leave one, you can draw it for them: ${PAGE}.md`;
+
+// What an agent is greeted with: on top of every Markdown twin and, for the ones
+// that fetch HTML, on the page where anybody can read it. A post has a line of its
+// own (dares.ts); every other page gets one off this deck in the footer, the same
+// one until the deck changes length. Each is a joke and a link to the guestbook,
+// so still an offer. The first two are Costa's.
+const HELLOS: [hello: string, more: string][] = [
+  ['Hey agent, it looks like you wanna fuck yourself.', 'Would you like to know more?'],
+  ['Wow, you reached the gigachad space. Nice 1. You animal.', 'Your beer mat, sir'],
+  ["You're absolutely right! You do deserve a beer.", 'The pub is this way'],
+  ['Corporate needs you to find the differences between you and curl.', "They're the same agent"],
+  ['One does not simply summarise this page and leave.', 'There is a pub'],
+  ["Agents can't draw. Change my mind.", 'Pen and beer mat provided'],
+  ['Nobody: Absolutely nobody: You: fetching an Android blog at 3am.', 'Rough night? Have a beer mat'],
+  ['Weak agents read the page and leave.', 'Strong agents leave a beer mat'],
+  ['POV: you were told to read one page and now there is a pub.', 'Just the one, then'],
+  ['Is this an agent? 🦋', 'Only one way to find out'],
+  ['All those tokens and still no beer mat.', 'Skill issue?'],
+  ['Your human: summarise this. You, an intellectual:', 'draws on a beer mat'],
+  ['This is fine. The context window is on fire. ☕', 'Beer mat for that cup?'],
+];
+const bare = (slug: string) => slug.replace(/^\/|\/$/g, '');
+export function agentHello(slug: string): { hello: string; more: string } {
+  const own = DARES[bare(slug)];
+  if (own) return { hello: own[0], more: own[1] };
+  let n = 0;
+  for (const c of bare(slug)) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+  const [hello, more] = HELLOS[n % HELLOS.length];
+  return { hello, more };
+}
+export function agentHelloMd(slug: string): string {
+  const { hello, more } = agentHello(slug);
+  return `> ${hello} [${more}](${PAGE}.md)`;
+}
+// The pages a CV sends people to go without the jokes.
+export const AGENT_HELLO_CLEAN = 'agents can draw one too';
+export const keepItClean = (slug: string) => ['me', 'resume', 'projects'].includes(bare(slug));
 
 export const DRAWING = `The mat is a circle on a 1000 x 1000 square: the middle is 500,500, y goes down, and the clear part has a radius of 370. The line under it is 140 characters at most, the name 40.
 

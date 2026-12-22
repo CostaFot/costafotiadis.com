@@ -11,7 +11,7 @@ import { type Verdict, verdictLabel } from './pangram';
 import { viewsText, mediumNote } from './views';
 import { signedBy, thousands } from './mats';
 import type { Table } from './mats-build';
-import { DRAWING, GUESTBOOK_FOOT, GUESTBOOK_INTRO, LINK_DRAWING, SEND_DRAWING, SIGN_WITH_CURL } from './guestbook-words';
+import { agentHelloMd, DRAWING, GUESTBOOK_FOOT, GUESTBOOK_INTRO, LINK_DRAWING, SEND_DRAWING, SIGN_WITH_CURL, keepItClean } from './guestbook-words';
 
 type Entry = CollectionEntry<'posts'> | CollectionEntry<'pages'>;
 
@@ -63,7 +63,7 @@ export function entryMarkdown(
     return g.projects.some((p) => p.body) ? lines.join('\n') : `## ${g.name}${g.note ? ` (${g.note})` : ''}\n\n${lines.join('\n')}`;
   }).filter(Boolean);
   const body = absolutise((entry.body || '').trim());
-  return [`# ${entry.data.title}`, meta.join('  \n'), '---', ...(body ? [body] : []), ...desk, ...groups, '---', GUESTBOOK_FOOT].join('\n\n') + '\n';
+  return [`# ${entry.data.title}`, meta.join('  \n'), ...(keepItClean(entry.data.slug) ? [] : [agentHelloMd(entry.data.slug)]), '---', ...(body ? [body] : []), ...desk, ...groups, '---', GUESTBOOK_FOOT].join('\n\n') + '\n';
 }
 
 // One line per post, newest first. Both index.md and llms.txt are built on it.
@@ -95,6 +95,7 @@ export function thingsMarkdown(things: Thing[]): string {
     '# Things',
     `${THINGS_INTRO} Anything marked "claude" was added by the agent, not by Costa.`,
     `${SITE.url}/things/ · [how it works](${SITE.url}/building-things.md)`,
+    agentHelloMd('things'),
     ...days,
     '---',
     GUESTBOOK_FOOT,
@@ -144,6 +145,7 @@ export function siteMarkdown(posts: CollectionEntry<'posts'>[], pages: Collectio
     `# ${SITE.title}`,
     SITE.description,
     `${SITE.url}/ · every post is also at /<slug>.md · [RSS](${SITE.url}/rss.xml)`,
+    agentHelloMd(''),
     ...(beers.length ? [`## Most beers\n\n${beers.join('\n')}`] : []),
     ...years,
     `## Pages\n\n${pageLines.join('\n')}`,
@@ -160,6 +162,7 @@ export function llmsTxt(posts: CollectionEntry<'posts'>[], pages: CollectionEntr
     `# ${SITE.title}`,
     `> ${SITE.description}. Personal site of Costa Fotiadis, an Android engineer.`,
     `Every post and page is available as Markdown at its own URL with a \`.md\` extension, for example ${SITE.url}/${posts[0].data.slug}.md. The HTML version is the same URL with a trailing slash.`,
+    agentHelloMd('llms.txt'),
     `## Posts\n\n${postLines(posts).join('\n')}`,
     `## Pages\n\n${pageLines.join('\n')}`,
     `## Things\n\n- [Things](${SITE.url}/things.md): ${THINGS_INTRO} One Markdown page for the whole feed.`,
