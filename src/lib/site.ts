@@ -32,7 +32,6 @@ export const SUBSCRIBE_URL = `https://buttondown.com/api/emails/embed-subscribe/
 export const NAV = [
   { label: 'Projects', href: '/projects/' },
   { label: 'Elsewhere', href: '/elsewhere/' },
-  { label: 'Guestbook', href: '/guestbook/' },
   { label: 'Me', href: '/me/' },
 ];
 
