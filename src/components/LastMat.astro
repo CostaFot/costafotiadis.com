@@ -1,0 +1,26 @@
+---
+// The newest beer mat off the guestbook's table, at the end of every post, as of
+// the build and at least a day old (see mats-build.ts). Nothing when there is none.
+import '../styles/mat.css';
+import { PRINTS, RIM_PATH, cardHtml, signedBy } from '../lib/mats';
+import { matsOnTheTable } from '../lib/mats-build';
+const [mat] = (await matsOnTheTable()).mats;
+---
+{mat && (
+  <a class="last-mat" href="/guestbook/" data-pagefind-ignore>
+    <svg width="0" height="0" aria-hidden="true"><defs><path id="mat-rim" d={RIM_PATH} /></defs></svg>
+    <span class="beermat" style={`--print:${PRINTS[mat.print] ?? PRINTS[0]}`} set:html={cardHtml(mat)} />
+    <span class="words"><q>{mat.line}</q> <span class="who">{signedBy(mat)}</span> <span class="yours">leave yours →</span></span>
+  </a>
+)}
+
+<style>
+  .last-mat { display: flex; align-items: center; gap: 1rem; max-width: 26rem; text-decoration: none; font: 400 0.8rem/1.5 var(--mono); }
+  .last-mat > svg { position: absolute; }
+  .last-mat .beermat { flex: none; width: 7rem; padding: 0; border: 0; background: none; transform: rotate(-7deg); transition: transform 0.25s; }
+  .last-mat:hover .beermat { transform: none; }
+  .last-mat .words { min-width: 0; overflow-wrap: anywhere; }
+  .last-mat .who { display: block; color: var(--muted); }
+  .last-mat .yours { display: block; margin-top: 0.4rem; color: var(--accent-text); }
+  @media (prefers-reduced-motion: reduce) { .last-mat .beermat { transition: none; } }
+</style>

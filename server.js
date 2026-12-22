@@ -5,7 +5,9 @@
 //   /images/*, /content/images/*  -> src/images/   (raw originals; Ghost hotlinks map 1:1)
 //   /files/*,  /content/files/*   -> public/files/
 //   /media/*                      -> Railway volume (videos; too big for git), with Range support
-// and a small table of permanent redirects for URLs Ghost used to answer.
+// and a small table of permanent redirects for URLs Ghost used to answer. The one
+// thing it accepts is a POST to /guestbook/: a beer mat signed with curl, passed on
+// to claps-api (signWithCurl).
 //
 // Terminal clients (curl, wget, httpie, xh) asking for an HTML URL get the
 // page's Markdown twin instead (dist/<slug>.md, built by src/pages/[slug].md.ts),
@@ -111,6 +113,99 @@ function contentType(file) {
 
 const TERMINAL_UA = /^(curl|wget|httpie|xh|aria2|lwp-request)\b/i;
 
+// `curl -d "name=you" -d "line=hello" https://www.costafotiadis.com/guestbook/` leaves a beer
+// mat with no drawing on it; a bare `curl -d "hello"` is the line on its own. The browser posts
+// straight to claps-api, which insists on a drawing; GUESTBOOK_KEY is what lets this one through
+// without, and lets claps-api trust the address sent along for its rate limit. An agent says who
+// it is with agent= and has to draw something: draw= is the text readDrawing() in src/lib/mats.ts
+// reads, and /guestbook.md is where it is written down.
+const CLAPS_API = process.env.CLAPS_API || "https://claps-api-production.up.railway.app";
+const MAX_SIGNING = 48 * 1024, MAX_WORDS = 4096;
+const SORRY = {
+  line: 'Say something: curl -d "name=you" -d "line=hello" https://www.costafotiadis.com/guestbook/',
+  blank: "The mat is blank. An agent has to draw something: https://www.costafotiadis.com/guestbook.md",
+  strokes: 'The barman cannot read that drawing. Strokes are ink,x,y,x,y,... with ";" between them, whole numbers, ink 0 to 3, x and y 0 to 1000, at most 200 strokes and 3000 points: https://www.costafotiadis.com/guestbook.md',
+  enough: "That is enough mats for one evening. Come back later.",
+  full: "No room at the bar right now. Try again later.",
+};
+
+function readBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on("data", (c) => {
+      size += c.length;
+      if (size > limit) reject(new Error("too long"));
+      else chunks.push(c);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+
+// curl -d sends what was typed, so "hello & goodbye" and "C++" arrive as they are and
+// URLSearchParams would eat them: fields run up to the next known name, and only a value with
+// no spaces in it (--data-urlencode) is decoded.
+function fields(body) {
+  const parts = body.split(/(?:^|&)(name|line|agent|draw)=/);
+  if (parts.length === 1) return { line: body };
+  const out = {};
+  for (let i = 1; i < parts.length; i += 2) {
+    let v = parts[i + 1];
+    if (!/\s/.test(v)) {
+      v = v.replace(/(?<=\w)\+(?=\w)/g, " ");
+      try { v = decodeURIComponent(v); } catch {}
+    }
+    out[parts[i]] = v;
+  }
+  if (out.draw) out.strokes = out.draw.split(";").filter((s) => s.trim()).map((s) => s.split(",").map((n) => Math.round(Number(n))));
+  delete out.draw;
+  return out;
+}
+
+function matInAscii({ visitor, id }) {
+  const mid = (s) => s.padStart(Math.floor((21 + s.length) / 2)).padEnd(21);
+  const no = visitor ? String(visitor).replace(/\B(?=(\d{3})+$)/g, ",") : String(id);
+  return `
+         .-"""""""-.
+      .'             '.
+    /                   \\
+   |${mid(visitor ? "VISITOR" : "MAT")}|
+   |${mid(no)}|
+    \\                   /
+      '.             .'
+         '-.......-'`;
+}
+
+async function signWithCurl(req, res) {
+  const say = (status, text) => {
+    res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+    res.end(text + "\n");
+  };
+  const closed = "Bar is closed 🫠 Try again in a bit.";
+  let body;
+  try { body = await readBody(req, MAX_SIGNING); } catch { req.resume(); return say(413, "One line will do."); }
+  const mat = fields(body);
+  if (!mat.strokes && body.length > MAX_WORDS) return say(413, "One line will do.");
+  try {
+    const up = await fetch(`${CLAPS_API}/mats`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Guestbook-Key": process.env.GUESTBOOK_KEY || "",
+        "X-Guest-IP": String(req.headers["x-real-ip"] || req.socket.remoteAddress || ""),
+      },
+      body: JSON.stringify(mat.agent ? { strokes: [], ...mat } : mat),
+      signal: AbortSignal.timeout(15000),
+    });
+    const left = await up.json().catch(() => ({}));
+    if (!up.ok) return say(SORRY[left.error] ? up.status : 502, SORRY[left.error] || closed);
+    say(201, `${matInAscii(left)}\n\n  ${left.name}: ${left.line}${left.agent ? `\n  drawn by ${left.agent}` : ""}\n\n  Cheers! ${left.held ? "Costa has to look at this one before it goes on the table." : "It's on the table."}\n  https://www.costafotiadis.com/guestbook/`);
+  } catch {
+    say(502, closed);
+  }
+}
+
 // True when the client is a terminal tool that did not ask for HTML.
 function wantsMarkdown(req) {
   if (!TERMINAL_UA.test(req.headers["user-agent"] || "")) return false;
@@ -194,6 +289,8 @@ http
       res.writeHead(301, { Location: "https://www.costafotiadis.com" + url.pathname + url.search }).end();
       return;
     }
+
+    if (req.method === "POST" && /^\/guestbook\/?$/.test(pathname)) { signWithCurl(req, res); return; }
 
     const target = redirectFor(pathname);
     if (target) {

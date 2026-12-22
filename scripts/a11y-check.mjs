@@ -24,6 +24,7 @@ const CONTRAST_PAGES = [
   '/at-the-mountains-of-madness-interviews/', // a yap: series eyebrow, callouts
   '/5-stages-of-developer-grief/', // the meme gags' badges and egg count
   '/this-page-does-not-exist/', // Clippy's balloon
+  '/guestbook/', // the pen, the receipt, the mats
 ];
 
 const args = process.argv.slice(2);

@@ -7,6 +7,7 @@ interface Props { url: string }
 const { url } = Astro.props;
 ---
 <button type="button" class="pill claps" data-url={url} data-api={SITE.clapsApi} title="Buy the author a beer">🍺 <span class="lbl">…</span></button>
+<a class="pill leave-mat" href="/guestbook/" hidden>leave the mat too</a>
 
 <script>
   const funny = ["Careful, don't get drunk! 🥴", "You've already bought a round!"];
@@ -19,6 +20,8 @@ const { url } = Astro.props;
     const url = btn.dataset.url!;
     const key = 'clapped::' + url.split('?')[0].replace(/\/$/, '');
     const lbl = btn.querySelector('.lbl')!;
+    // Once they have had one here, the guestbook is next to the glass.
+    const mat = btn.nextElementSibling as HTMLElement;
     const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
     const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} };
 
@@ -39,6 +42,7 @@ const { url } = Astro.props;
     btn.addEventListener('click', async () => {
       if (get(key)) {
         swap(pick(funny));
+        mat.hidden = false;
         setTimeout(() => swap(countText(parseInt(get(key + '::count') || '0'))), 2500);
         return;
       }
@@ -47,6 +51,7 @@ const { url } = Astro.props;
         const res = await fetch(api + '/claps?url=' + encodeURIComponent(url), { method: 'POST' });
         const data = await res.json();
         swap(pick(first));
+        mat.hidden = false;
         setTimeout(() => swap(countText(data.claps)), 2000);
         set(key, '1');
         set(key + '::count', String(data.claps));

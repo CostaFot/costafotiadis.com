@@ -428,6 +428,12 @@ html[data-vt="theme"]::view-transition-new(root) { animation: theme-reveal 0.55s
 
 /* share + claps row, at the end of every post */
 .post-foot { margin: 3rem 0 0 var(--rail); padding-top: 1.5rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+.beer-row { margin: 0; }
+.beer-row .pill:not([hidden]) { margin: 0 0.5rem 0 0; }
+.pill.leave-mat { border-color: var(--accent); animation: leave-mat 0.4s ease-out; }
+.leave-mat[hidden] { display: none; }
+@keyframes leave-mat { from { opacity: 0; transform: translateX(-0.5rem); } }
+@media (prefers-reduced-motion: reduce) { .leave-mat { animation: none; } }
 .share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .share-row a.pill { color: var(--faint); }
 .share-row a.pill:hover { color: inherit; }
@@ -471,6 +477,7 @@ html[data-vt="theme"]::view-transition-new(root) { animation: theme-reveal 0.55s
 .counter { margin: 2.5rem 0 0; text-align: center; }
 .counter p { margin: 0 0 0.5rem; }
 .counter img { display: block; margin: 0 auto; height: 52px; width: auto; }
+.counter a { display: inline-block; margin-top: 0.6rem; text-decoration: underline; }
 .build { margin: 1.5rem 0 0; text-align: center; }
 
 /* 404 / small pages */

@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
 import ShareBar from '../components/ShareBar.astro';
 import Claps from '../components/Claps.astro';
+import LastMat from '../components/LastMat.astro';
 import Drop from '../components/Drop.astro';
 import Views from '../components/Views.astro';
 import { viewsFor } from '../lib/views';
@@ -144,8 +145,9 @@ const ownH1 = kind === 'page' && /^# /m.test(entry.body ?? '');
 
     {kind === 'post' && (
       <footer class="post-foot">
-        <Claps url={`${SITE.url}/${entry.data.slug}`} />
+        <p class="beer-row"><Claps url={`${SITE.url}/${entry.data.slug}`} /></p>
         <ShareBar title={entry.data.title} url={canonical} />
+        <LastMat />
       </footer>
     )}
   </article>

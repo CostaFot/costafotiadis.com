@@ -31,8 +31,8 @@ export const SUBSCRIBE_URL = `https://buttondown.com/api/emails/embed-subscribe/
 
 export const NAV = [
   { label: 'Projects', href: '/projects/' },
-  { label: 'Lab', href: '/lab/' },
   { label: 'Elsewhere', href: '/elsewhere/' },
+  { label: 'Guestbook', href: '/guestbook/' },
   { label: 'Me', href: '/me/' },
 ];
 
@@ -40,6 +40,7 @@ export const FOOTER = [
   { label: 'Twitter/X', href: 'https://x.com/markasduplicate' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/costafotiadis/' },
   { label: 'GitHub', href: 'https://github.com/CostaFot' },
+  { label: 'Lab', href: '/lab/' },
   { label: 'Things', href: '/things/' },
   { label: 'Stats', href: '/stats/' },
   { label: 'RSS', href: '/rss.xml' },
@@ -67,7 +68,7 @@ export const DEFAULT_THEME = 'auto';
 // skin id -> the scheme it rides on
 export const SKINS: Record<string, 'light' | 'dark'> = Object.fromEntries(THEMES.filter((t) => t.scheme).map((t) => [t.id, t.scheme!]));
 
-export const RESERVED = new Set(['tag', 'lab', 'stats', 'things', 'rss.xml', 'llms.txt', 'pagefind', 'images', 'files', 'media', 'content', '_astro', '404']);
+export const RESERVED = new Set(['tag', 'lab', 'stats', 'things', 'guestbook', 'rss.xml', 'llms.txt', 'pagefind', 'images', 'files', 'media', 'content', '_astro', '404']);
 
 // Recurring series, read from the title. The eyebrow is the series; the
 // headline is what's left after the colon. The mark is the timeline glyph.

@@ -1,0 +1,10 @@
+/* A beer mat (the .disc svg out of src/lib/mats.ts), on the guestbook's table and
+   at the end of every post. It is a picture: the same card and ink in every skin. */
+.disc { --card: #f0e6d0; display: block; width: 100%; height: auto; border-radius: 50%; overflow: hidden; filter: drop-shadow(0 1px 0 #b9a982) drop-shadow(0 2px 0 #8d7f60) drop-shadow(0 5px 6px rgba(0, 0, 0, 0.5)); }
+.disc .board { fill: var(--card); }
+.disc .band { fill: none; stroke: var(--print, #8c3a00); stroke-width: 86; }
+.disc .line { fill: none; stroke: var(--print, #8c3a00); stroke-width: 5; }
+.disc .rim { fill: var(--card); font: 800 58px var(--display); }
+.disc .ink path { fill: none; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; mix-blend-mode: multiply; }
+.disc .term { fill: #1c1c1c; font: 700 104px var(--mono); }
+.disc .caret { fill: #1c1c1c; }

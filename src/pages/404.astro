@@ -23,6 +23,7 @@ const places = [
   { path: '/things/', title: 'Things', keys: ['links', 'notes'] },
   { path: '/lab/', title: 'The lab', keys: ['experiments'] },
   { path: '/stats/', title: 'Stats' },
+  { path: '/guestbook/', title: 'The guestbook', keys: ['guests', 'comments', 'sign', 'beer'] },
   { path: '/rss.xml', title: 'The RSS feed', keys: ['rss', 'feed.xml', 'atom'] },
   ...EXPERIMENTS.map((e) => ({ path: e.href, title: `${e.title}, in the lab` })),
   ...tags.map((t) => ({ path: `/tag/${tagSlug(t)}/`, title: `Posts tagged ${t}` })),
