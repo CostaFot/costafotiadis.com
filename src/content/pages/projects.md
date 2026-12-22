@@ -128,7 +128,7 @@ groups:
     note: apps
     projects:
       - title: apk-stream
-        blurb: "An Android device on the browser. Kind of. No emulator: `apksim`, a hidden command in the Android CLI, runs Android 17 as a plain Linux process. The screen comes to you as video, your taps go the other way."
+        blurb: An Android device on the browser. Kind of.
         image: ../../images/2026/12/apk-stream-showcase.jpg
         video: /projects/apk-stream-showcase.mp4
         alt: The Not a Phone sample app starts in a browser tab in 5.2 seconds, then a cursor paints every square of its touch test
