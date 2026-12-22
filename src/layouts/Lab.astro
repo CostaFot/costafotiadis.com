@@ -10,10 +10,11 @@ interface Props {
   title: string;
   description: string;
   note?: string; // extra sentence after the description, e.g. touch controls
+  image?: string; // absolute URL of its own share picture
 }
-const { title, description, note } = Astro.props;
+const { title, description, note, image } = Astro.props;
 ---
-<Base title={title} description={description}>
+<Base title={title} description={description} image={image}>
   <article class="lab">
     <header class="post-head" data-pagefind-body>
       <p class="eyebrow" data-pagefind-ignore><a href="/lab/">Lab</a></p>

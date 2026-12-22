@@ -1,0 +1,141 @@
+---
+// The Android Trail: The Oregon Trail, with a torch app in the wagon and the
+// years 2010 to 2026 for a road. The game is in src/lib/trail/: data.ts and
+// events.ts are the words, engine.ts the rules, art.ts the pictures, sound.ts
+// the beeps, ui.ts the screens. The font is public/lab/trail/trail.woff2,
+// built from glyphs.json by scripts/trail/font.py.
+import Lab from '../../../layouts/Lab.astro';
+import { publishedPosts } from '../../../lib/posts';
+import { SITE } from '../../../lib/site';
+import { LANDMARKS, RIVERS } from '../../../lib/trail/data';
+import { EVENTS, FIXED } from '../../../lib/trail/events';
+
+export const experiment = {
+  title: 'The Android Trail',
+  description: 'Take a torch app and four developers from Eclipse in 2010 to Acceptance in 2026. Try not to die of Gradle.',
+  date: '2026-12-22',
+};
+
+// The posts the events come from, by slug. A slug with no post fails the build.
+const wanted = new Set([...LANDMARKS, ...RIVERS, ...EVENTS, ...FIXED].flatMap((x) => (x.post ? [x.post] : [])));
+const titles = Object.fromEntries((await publishedPosts()).map((p) => [p.id, p.data.title]));
+const missing = [...wanted].filter((slug) => !titles[slug]);
+if (missing.length) throw new Error(`The Android Trail links to posts that aren't there: ${missing.join(', ')}`);
+const posts = JSON.stringify(Object.fromEntries([...wanted].map((slug) => [slug, titles[slug]]))).replaceAll('<', '\\u003c');
+---
+
+<Lab {...experiment} image={new URL('/lab/trail/og.png', SITE.url).href}>
+  <div class="trail" id="trail">
+    <canvas id="trail-screen" width="232" height="112" role="img" aria-label="The Android Trail"></canvas>
+    <dl class="status" id="trail-status" hidden></dl>
+    <div class="words">
+      <div class="say" id="trail-say" aria-live="polite"><noscript><p>The trail needs JavaScript. It always did.</p></noscript></div>
+      <div class="menu" id="trail-menu"></div>
+    </div>
+    <button type="button" class="mute" id="trail-sound" aria-pressed="true">sound on</button>
+  </div>
+  <p class="hint">
+    After <em>The Oregon Trail</em> (MECC, 1985). A parody, not affiliated with anyone in it. Numbers choose, space goes on.
+  </p>
+  <script type="application/json" id="trail-posts" is:inline set:html={posts} />
+</Lab>
+
+<script>
+  import { play } from '../../../lib/trail/ui.ts';
+  play();
+</script>
+
+<style is:global>
+  @font-face { font-family: 'Trail'; src: url('/lab/trail/trail.woff2') format('woff2'); font-display: swap; }
+  /* The same six colours as the pictures (art.ts), in every theme: it's a screen. */
+  .trail {
+    --t-black: #000; --t-white: #fff; --t-green: #38cb33; --t-purple: #c98aff; --t-orange: #f2803a; --t-blue: #5fb4ff;
+    position: relative;
+    background: var(--t-black);
+    color: var(--t-white);
+    font: 16px/22px 'Trail', var(--mono);
+    -webkit-font-smoothing: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .trail canvas { display: block; width: 100%; height: auto; aspect-ratio: 232 / 112; image-rendering: pixelated; }
+  .trail canvas.hunting { cursor: none; }
+  .trail [hidden] { display: none !important; }
+  .trail p { margin: 0 0 11px; max-width: 54ch; color: inherit; font: inherit; }
+  .trail a { color: var(--t-blue); text-decoration: underline; text-underline-offset: 3px; }
+  .trail .status {
+    margin: 0; padding: 8px 16px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px;
+    background: var(--t-white); color: var(--t-black);
+  }
+  .trail .status div { display: flex; gap: 12px; min-width: 0; }
+  .trail .status .wide { grid-column: 1 / -1; }
+  .trail .status dt { flex: 0 0 auto; }
+  .trail .status dd { margin: 0; min-width: 0; }
+  .trail .status div:not(.wide) { white-space: nowrap; }
+  .trail .status .bad dd { background: var(--t-black); color: var(--t-white); padding: 0 6px; margin: 0 -6px; }
+  .trail .words { min-height: 23rem; padding: 18px 16px 44px; }
+  .trail .title { color: var(--t-orange); }
+  .trail .cost { color: var(--t-green); }
+  .trail .quote { color: var(--t-purple); }
+  .trail .diary, .trail .note { color: var(--t-purple); }
+  .trail .passing { min-height: 44px; }
+  .trail .menu { display: grid; gap: 2px; margin: 6px -8px 0; }
+  .trail button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; cursor: pointer; }
+  .trail .menu button { display: flex; gap: 12px; padding: 5px 8px; text-align: left; }
+  .trail .menu .n { flex: none; color: var(--t-orange); }
+  .trail .menu .n + span { min-width: 0; }
+  .trail .menu small { display: block; font-size: inherit; color: var(--t-green); }
+  .trail .menu button:disabled { cursor: default; color: #8a8a8a; }
+  .trail .menu button:disabled :is(.n, small) { color: inherit; }
+  .trail .menu button:not(:disabled):hover, .trail .menu button:focus-visible { background: var(--t-white); color: var(--t-black); outline: none; }
+  .trail .menu button:not(:disabled):hover :is(.n, small, kbd), .trail .menu button:focus-visible :is(.n, small, kbd) { color: inherit; border-color: currentColor; }
+  .trail .menu.lone { display: block; }
+  .trail .menu kbd { font: inherit; color: var(--t-orange); background: none; border: 0; padding: 0; box-shadow: none; }
+  .trail .menu kbd::before { content: '['; } .trail .menu kbd::after { content: ']'; }
+  .trail input {
+    font: inherit; color: var(--t-black); background: var(--t-white);
+    border: 0; border-radius: 0; padding: 3px 6px; width: 12ch; caret-color: var(--t-orange);
+  }
+  .trail input::placeholder { color: #6b6b6b; opacity: 1; }
+  .trail :is(input, .step, .mute, a, summary):focus-visible { outline: 2px solid var(--t-orange); outline-offset: 2px; }
+  .trail .names { display: grid; gap: 6px; margin: 4px 0 12px; }
+  .trail .names label { display: flex; align-items: center; gap: 8px; }
+  .trail .names label { justify-content: flex-start; }
+  .trail .epitaph { display: block; margin: 0 0 14px; }
+  .trail .epitaph input { width: min(100%, 34ch); }
+  .trail .hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .trail .shop { display: grid; gap: 12px; margin: 0 0 14px; }
+  .trail .shop .row { display: grid; grid-template-columns: 1fr 34px 3ch 34px; align-items: center; gap: 2px 6px; }
+  .trail .shop small { grid-column: 1 / -1; font-size: inherit; color: var(--t-green); }
+  .trail .shop output { text-align: center; }
+  .trail .step { height: 30px; border: 2px solid var(--t-white); line-height: 1; }
+  .trail .step:hover { background: var(--t-white); color: var(--t-black); }
+  .trail .list { margin: 0 0 14px; max-width: 54ch; }
+  .trail .list div { display: flex; justify-content: space-between; gap: 18px; }
+  .trail .list dd { margin: 0; text-align: right; color: var(--t-green); }
+  .trail .list .dim :is(dt, dd) { color: #9a9a9a; }
+  .trail .list .bad dd { color: var(--t-orange); }
+  .trail .list .sum { margin-top: 6px; padding-top: 6px; border-top: 2px solid var(--t-white); }
+  .trail .ten { list-style: none; counter-reset: ten; margin: 0 0 14px; padding: 0; }
+  .trail .ten li { counter-increment: ten; display: grid; grid-template-columns: 3ch 1fr 17ch 6ch; gap: 0 8px; }
+  .trail .ten li::before { content: counter(ten) '.'; color: var(--t-orange); }
+  .trail .ten .rank { color: var(--t-green); } .trail .ten .pts { text-align: right; }
+  .trail .ten .me { background: var(--t-white); color: var(--t-black); }
+  .trail .ten .me .rank { color: inherit; }
+  .trail .readings { margin: 0 0 14px; } .trail .readings summary { cursor: pointer; color: var(--t-purple); }
+  .trail .readings ul { margin: 8px 0 0; padding: 0; list-style: none; } .trail .readings li { margin: 0 0 4px; }
+  .trail .mute { position: absolute; right: 10px; bottom: 8px; padding: 4px 6px; color: #9a9a9a; }
+  .trail .mute:hover { color: var(--t-white); }
+  .hint { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--faint); }
+  @media (max-width: 640px) {
+    .trail .status { grid-template-columns: auto auto; gap: 0 12px; padding: 8px 10px; }
+    .trail .status div { gap: 8px; }
+    .trail .words { padding: 14px 12px 48px; }
+    .trail .ten li { grid-template-columns: 3ch 1fr auto; } .trail .ten .rank { display: none; }
+    .trail .names input { flex: 1; min-width: 0; }
+  }
+  @media (pointer: coarse) { .trail .menu kbd { display: none; } .trail .menu button { padding: 9px 8px; } .trail .step { height: 44px; } .trail .shop .row { grid-template-columns: 1fr 44px 3ch 44px; } }
+</style>
