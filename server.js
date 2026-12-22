@@ -11,7 +11,8 @@
 //
 // Terminal clients (curl, wget, httpie, xh) asking for an HTML URL get the
 // page's Markdown twin instead (dist/<slug>.md, built by src/pages/[slug].md.ts),
-// unless they ask for text/html explicitly. Those responses are never cached:
+// unless they ask for text/html explicitly. So does anybody whose Accept header
+// names text/markdown, which is how agents ask. Those responses are never cached:
 // Railway's CDN keys on the URL only, so a cached Markdown body would be
 // served to browsers. The edge rule in AGENTS.md keeps such requests off the
 // cache altogether; without it a terminal client can get the cached HTML.
@@ -206,10 +207,21 @@ async function signWithCurl(req, res) {
   }
 }
 
-// True when the client is a terminal tool that did not ask for HTML.
+// How much an Accept header wants a type: its q, 0 when it is not named.
+function wants(accept, type) {
+  const named = accept.split(",").map((t) => t.trim().toLowerCase().split(/\s*;\s*/)).find(([t]) => t === type);
+  if (!named) return 0;
+  const q = named.find((p) => p.startsWith("q="));
+  return q ? Number(q.slice(2)) || 0 : 1;
+}
+
+// True when the client asks for Markdown by name (agents do, browsers never), or is a
+// terminal tool that did not ask for HTML.
 function wantsMarkdown(req) {
-  if (!TERMINAL_UA.test(req.headers["user-agent"] || "")) return false;
-  return !/text\/html/i.test(req.headers.accept || "");
+  const accept = req.headers.accept || "";
+  const md = wants(accept, "text/markdown");
+  if (md > 0) return md >= wants(accept, "text/html");
+  return TERMINAL_UA.test(req.headers["user-agent"] || "") && !/text\/html/i.test(accept);
 }
 
 // dist/index.html -> dist/index.md, dist/<slug>/index.html -> dist/<slug>.md
