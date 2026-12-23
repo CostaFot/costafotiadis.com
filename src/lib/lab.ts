@@ -11,7 +11,7 @@ const stills = import.meta.glob<ImageMetadata>('../images/lab/*.jpg', { eager: t
 export const stillOf = (slug: string) => stills[`../images/lab/${slug}.jpg`];
 
 // The best go first, in this order; everything else follows newest first.
-export const FEATURED = ['sea', 'blackhole', 'slime', 'inspector', 'modem', 'trail'];
+export const FEATURED = ['buyhigh', 'sea', 'blackhole', 'slime', 'inspector', 'modem', 'trail'];
 
 const rank = (slug: string) => {
   const i = FEATURED.indexOf(slug);

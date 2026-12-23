@@ -1,0 +1,287 @@
+---
+// The Markets extension's "money-losing favourites", as a page. A calm chart
+// and two buttons. Buying makes the line fall out of the chart and through the
+// bottom of the screen; selling sends it to the moon without you; then the
+// receipt. The set pieces are in src/lib/buyhigh/show.ts, the sounds are the
+// meme gags' own.
+import Lab from '../../../layouts/Lab.astro';
+
+export const experiment = {
+  title: 'Buy High',
+  description: 'It only goes up. Until you buy it.',
+  date: '2026-12-24',
+};
+---
+
+<Lab {...experiment}>
+  <div class="floor" id="floor">
+    <div class="top">
+      <p class="who"><b id="sym">DUCK</b> <span id="co">Rubber Duck Holdings</span></p>
+      <p class="price"><b id="price">$104.20</b> <span id="day">+4.2% today</span></p>
+    </div>
+    <div class="view" id="view">
+      <canvas id="chart" aria-hidden="true"></canvas>
+      <div class="slot" id="slot" hidden><div class="receipt" id="receipt" tabindex="-1"></div></div>
+    </div>
+    <p class="fomo" id="fomo" aria-live="polite">Everybody you know is already in.</p>
+    <div class="deal">
+      <button id="buy">BUY</button>
+      <button id="sell">SELL</button>
+    </div>
+  </div>
+  <div class="lab-bar under">
+    <button id="sound" aria-pressed="true">sound</button>
+    <button id="copy" class="end" hidden>copy the receipt</button>
+  </div>
+</Lab>
+
+<style>
+  .floor { --up: #1fd18a; --down: #ff4d5e; overflow: hidden; border-radius: 10px; border: 1px solid #232a31; background: #0b0e11; color: #eef2f5; font-family: var(--mono); }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.9rem 1.1rem 0; }
+  .top p { margin: 0; }
+  .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who b { font-size: 1.1rem; } .who span { color: #98a4ae; font-size: 0.8rem; }
+  .price { text-align: right; white-space: nowrap; }
+  .price b { font-family: var(--display); font-size: clamp(1.6rem, 6vw, 2.3rem); font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .price span { display: block; font-size: 0.8rem; color: var(--up); }
+  .price.bad span { color: var(--down); }
+  .view { position: relative; height: clamp(150px, 100dvh - 530px, 320px); }
+  #chart { display: block; width: 100%; height: 100%; }
+  .fomo { margin: 0; padding: 0.1rem 1.1rem 0.7rem; min-height: 1.7rem; color: #b9c4cd; font-size: 0.85rem; }
+  .deal { display: grid; grid-template-columns: 1fr 1fr; }
+  .deal button { border: 0; border-radius: 0; padding: 1.1rem 0; font-family: var(--display); font-weight: 800; font-size: clamp(1.7rem, 7vw, 2.6rem); line-height: 1; letter-spacing: -0.02em; color: #06130d; background: var(--up); cursor: pointer; touch-action: manipulation; }
+  #sell { background: var(--down); color: #1c0306; }
+  .deal button:disabled, #sell:disabled { background: #1a2026; color: #8b97a1; cursor: default; }
+  .deal button:not(:disabled):hover { filter: brightness(1.12); }
+  .deal button:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+  .deal .now:not(:disabled) { animation: throb 0.9s ease-in-out infinite; }
+  @keyframes throb { 50% { filter: brightness(1.28); } }
+  .under { margin-top: 0.6rem; }
+
+  .slot { position: absolute; inset: 0; overflow: hidden; background: #0b0e11; display: grid; justify-items: center; align-items: start; }
+  .slot[hidden] { display: none; }
+  .slot.on { overflow-y: auto; }
+  .receipt { width: min(21rem, 92%); padding: 1rem 1.1rem 1.6rem; background: #f6f1e3; color: #211d16; font-size: 0.78rem; line-height: 1.55; outline: 0; animation: print 1.5s steps(16) both; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 95% 100%, 90% calc(100% - 8px), 85% 100%, 80% calc(100% - 8px), 75% 100%, 70% calc(100% - 8px), 65% 100%, 60% calc(100% - 8px), 55% 100%, 50% calc(100% - 8px), 45% 100%, 40% calc(100% - 8px), 35% 100%, 30% calc(100% - 8px), 25% 100%, 20% calc(100% - 8px), 15% 100%, 10% calc(100% - 8px), 5% 100%, 0 calc(100% - 8px)); }
+  .receipt :global(p) { margin: 0; display: flex; justify-content: space-between; gap: 0.8rem; }
+  .receipt :global(.h) { justify-content: center; font-weight: 700; }
+  .receipt :global(.t) { margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px dashed #8d846f; font-weight: 700; font-size: 1rem; }
+  .receipt :global(p span:last-child) { text-align: right; }
+  @keyframes print { from { transform: translateY(-100%); } }
+  :global(.bh-sky) { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none; }
+  /* the page after the line has been through it: hanging off one corner */
+  :global(.wrap.bh-hung) { transform-origin: 8% 0; }
+  :global(html:has(.bh-hung)) { overflow-x: clip; }
+  @media (max-width: 40rem) { .view { height: clamp(170px, 100dvh - 455px, 320px); } }
+  @media (prefers-reduced-motion: reduce) { .receipt, .deal .now:not(:disabled) { animation: none; } }
+</style>
+
+<script>
+  import { clock, play, prefetch } from '../../../lib/gags';
+  import { press } from '../../../lib/labkit/gl';
+  import { FALL, GREEN, LAND, MOON, crash, moon, plunge } from '../../../lib/buyhigh/show';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const view = $('view'), chart = $<HTMLCanvasElement>('chart'), c = chart.getContext('2d')!;
+  const buy = $<HTMLButtonElement>('buy'), sell = $<HTMLButtonElement>('sell'), fomo = $('fomo'), slot = $('slot'), receipt = $('receipt'), copy = $('copy');
+  const wrap = document.querySelector<HTMLElement>('.wrap')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const usd = (v: number) => `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const round = (v: number) => `$${Math.round(v).toLocaleString('en-US')}`;
+  const STAKE = 10000, KEY = 'buyhigh:lost';
+
+  const STOCKS = [
+    ['DUCK', 'Rubber Duck Holdings', 104.2], ['SLOP', 'Thought Leadership plc', 88.4], ['CLPY', 'Clippy & Sons, Undertakers', 61.9],
+    ['BEER', 'One More Then Home', 142.7], ['YEET', 'Yeet Logistics', 73.3], ['CAVE', 'Caveman Cloud', 210.5],
+  ] as const;
+  const WHY = ['you bought it', 'you, specifically', 'it saw you coming', 'your timing', 'you again'];
+  const ADVICE = ['do the opposite', 'have you tried a savings account', 'sell before you buy', 'index funds. or a hobby', 'stay off the phone'];
+  const ENVY = ['Your barber is up $48,120.', 'Your ex just bought a boat.', 'The intern has retired.', 'Even your dad bought some.', 'It has never gone down. Not once.'];
+
+  // ---- sounds, fetched as soon as the page is quiet so the scream is there on the click ----
+  const CLIPS = { scream: '/gags/howie-scream.mp3', boom: '/gags/mrbeast-explosion.mp3', horn: '/gags/buttons-airhorn.mp3', sad: '/gags/restart-trombone.mp3' };
+  let loud = localStorage.getItem('buyhigh:sound') !== 'off';
+  setTimeout(() => { if (loud) prefetch(...Object.values(CLIPS)); }, 400);
+  /** Something winding up, from now until it arrives. */
+  function rise(at: number, long: number) {
+    const ac = clock();
+    if (!ac) return;
+    for (const [type, k, vol] of [['sawtooth', 1, 0.05], ['square', 1.5, 0.025], ['sine', 2, 0.07]] as const) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(70 * k, at); o.frequency.exponentialRampToValueAtTime(1250 * k, at + long);
+      g.gain.setValueAtTime(0.001, at); g.gain.linearRampToValueAtTime(vol, at + long * 0.9); g.gain.linearRampToValueAtTime(0, at + long);
+      o.connect(g).connect(ac.destination); o.start(at); o.stop(at + long + 0.05);
+    }
+  }
+  press($('sound'), loud);
+  $('sound').addEventListener('click', () => { loud = !loud; press($('sound'), loud); try { localStorage.setItem('buyhigh:sound', loud ? 'on' : 'off'); } catch {} });
+
+  // ---- the chart, while nothing has happened yet ---------------------------------------------
+  type Stage = 'idle' | 'crash' | 'bag' | 'moon' | 'done';
+  let stage: Stage = 'idle', go = 0, price = 0, open = 0, paid = 0, got = 0, peak = 0, short = false, pull = 0;
+  let past: number[] = [], lo = 0, hi = 1, next = 0, run = 0, since = performance.now(), raf = 0, envy = 0;
+  let W = 0, H = 0;
+  const AHEAD = 0.72, KEEP = 90;
+  const last = () => past[past.length - 1];
+  function list() {
+    const [sym, co, from] = STOCKS[run % STOCKS.length];
+    $('sym').textContent = sym; $('co').textContent = co;
+    open = from * 0.96; past = [];
+    let v = open;
+    for (let i = 0; i < KEEP; i++) { v += (from - v) / (KEEP - i) + Math.sin(i * 1.7) * from * 0.0022 + (Math.random() - 0.48) * from * 0.004; past.push(v); }
+    price = last(); lo = Math.min(...past); hi = Math.max(...past);
+  }
+  const xy = (i: number, w = W): [number, number] => [(i / (KEEP - 1)) * w * AHEAD, H * 0.86 - ((past[i] - lo) / (hi - lo || 1)) * H * 0.62];
+  function draw() {
+    const dpr = Math.min(2, devicePixelRatio || 1), w = view.clientWidth, h = view.clientHeight;
+    if (chart.width !== Math.round(w * dpr) || chart.height !== Math.round(h * dpr)) { chart.width = Math.round(w * dpr); chart.height = Math.round(h * dpr); }
+    W = w; H = h;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    c.strokeStyle = '#1b2229'; c.lineWidth = 1;
+    for (let i = 1; i < 5; i++) { c.beginPath(); c.moveTo(0, (H * i) / 5); c.lineTo(W, (H * i) / 5); c.stroke(); }
+    if (stage !== 'idle') return; // the line is on the big canvas now
+    c.beginPath(); past.forEach((_, i) => { const [x, y] = xy(i); if (i) c.lineTo(x, y); else c.moveTo(x, y); });
+    c.strokeStyle = GREEN; c.lineWidth = 3.5; c.lineJoin = 'round'; c.stroke();
+    const [x, y] = xy(KEEP - 1), g = c.createLinearGradient(0, 0, 0, H);
+    c.lineTo(x, H); c.lineTo(0, H); g.addColorStop(0, 'rgba(31,209,138,.34)'); g.addColorStop(1, 'rgba(31,209,138,0)'); c.fillStyle = g; c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 5, 0, Math.PI * 2); c.fill();
+  }
+  function tell(v: number, from = open) {
+    $('price').textContent = usd(v);
+    const p = (v / from - 1) * 100;
+    $('day').textContent = `${p < 0 ? '' : '+'}${Math.abs(p) < 100 ? p.toFixed(1) : Math.round(p).toLocaleString('en-US')}% today`;
+    $('price').parentElement!.classList.toggle('bad', p < 0);
+  }
+
+  // It can feel you coming: up as you get near BUY, down as you get near SELL.
+  addEventListener('pointermove', (e) => {
+    const near = (b: HTMLElement) => { const r = b.getBoundingClientRect(); return Math.max(0, 1 - Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) / 340); };
+    pull = e.pointerType === 'mouse' ? near(buy) - near(sell) : 0;
+  });
+
+  // ---- the big canvas, there only while it is needed ----------------------------------------
+  let sky: HTMLCanvasElement | undefined, line: [number, number][] = [], way: [number, number][] = [], scroll = 0;
+  function overlay() {
+    if (!sky) { sky = document.createElement('canvas'); sky.className = 'bh-sky'; sky.setAttribute('aria-hidden', 'true'); document.body.append(sky); }
+    const dpr = Math.min(1.5, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+    if (sky.width !== Math.round(w * dpr) || sky.height !== Math.round(h * dpr)) { sky.width = Math.round(w * dpr); sky.height = Math.round(h * dpr); }
+    const s = sky.getContext('2d')!;
+    s.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return [s, w, h] as const;
+  }
+  const clear = () => { sky?.remove(); sky = undefined; };
+  let hang: Animation | undefined;
+  const say = (words: string) => { fomo.textContent = words; };
+
+  function onBuy() {
+    if (stage === 'done') return again();
+    if (stage !== 'idle') return;
+    paid = price; short = false; stage = 'crash'; go = performance.now();
+    grab();
+    way = plunge(line[line.length - 1], view.getBoundingClientRect().right, innerHeight - 10);
+    buy.disabled = sell.disabled = true;
+    say('Order filled.');
+    if (loud) {
+      const at = (clock()?.currentTime ?? 0) + (calm ? 0 : FALL);
+      if (!calm) void play(CLIPS.scream, { until: at, gain: 0.8 });
+      void play(CLIPS.boom, { at });
+    }
+    if (!calm) setTimeout(() => {
+      wrap.animate([0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ translate: `${(i % 2 ? 1 : -1) * 22 * (1 - i / 8)}px ${(i % 3 ? -1 : 1) * 26 * (1 - i / 8)}px` })), { duration: 620 });
+      // it was holding the page up, apparently
+      const d = innerWidth < 640 ? 0.55 : 1;
+      wrap.classList.add('bh-hung');
+      hang = wrap.animate([0, 7, 2.2, 5.2, 3, 4.3, 3.7].map((r) => ({ rotate: `${r * d}deg` })), { duration: 1500, easing: 'ease-out', fill: 'forwards' });
+    }, FALL * 1000);
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  /** Where the chart's line is on the screen, for the big canvas to carry on from. */
+  function grab() { const r = view.getBoundingClientRect(); line = past.map((_, i) => { const [x, y] = xy(i); return [x + r.left, y + r.top]; }); scroll = scrollY; }
+
+  function onSell() {
+    if (stage !== 'idle' && stage !== 'bag') return;
+    short = stage === 'idle'; // sold what you never had: it leaves all the same
+    if (short) { paid = price; grab(); way = [line[line.length - 1]]; }
+    got = price; peak = got * (380 + Math.random() * 240); stage = 'moon'; go = performance.now();
+    buy.disabled = sell.disabled = true;
+    say(short ? 'You shorted it. Bold.' : `Sold. Finally rid of it.`);
+    hang?.cancel(); hang = undefined;
+    if (wrap.classList.contains('bh-hung')) { wrap.classList.remove('bh-hung'); if (!calm) wrap.animate([{ rotate: '3deg', transformOrigin: '8% 0' }, { rotate: '-1deg', transformOrigin: '8% 0' }, { rotate: '0deg', transformOrigin: '8% 0' }], { duration: 350 }); }
+    if (loud) { const at = (clock()?.currentTime ?? 0); rise(at, calm ? 0.3 : MOON); void play(CLIPS.horn, { at: at + (calm ? 0.3 : MOON) }); void play(CLIPS.sad, { at: at + (calm ? 1.8 : LAND - 0.1), gain: 0.8 }); }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+
+  let story = '';
+  function done() {
+    stage = 'done'; clear();
+    const lost = short ? STAKE * (peak / paid - 1) : STAKE * (1 - got / paid), held = (STAKE * peak) / paid;
+    let ever = lost;
+    try { ever += Number(localStorage.getItem(KEY)) || 0; localStorage.setItem(KEY, String(Math.round(ever))); } catch {}
+    const rows: [string, string, string?][] = short
+      ? [['SHORTED', usd(paid)], ['NOW', usd(peak)], ['YOU OWE', round(lost), 't']]
+      : [['BOUGHT', usd(paid)], ['SOLD', usd(got)], ['NOW', usd(peak)], ['YOU LOST', round(lost), 't'], ['IF YOU HAD DONE NOTHING', round(held)]];
+    rows.push(['REASON', short ? 'you sold it' : WHY[run % WHY.length]], ['ADVICE', ADVICE[run % ADVICE.length]]);
+    if (run) rows.push(['LOST HERE SO FAR', round(ever)]);
+    receipt.replaceChildren();
+    const add = (cls: string, ...t: string[]) => { const p = document.createElement('p'); p.className = cls; for (const s of t) { const e = document.createElement('span'); e.textContent = s; p.append(e); } receipt.append(p); };
+    add('h', `${$('sym').textContent} · THANK YOU FOR YOUR MONEY`);
+    for (const [a, b, k] of rows) add(k ?? '', a, b);
+    slot.hidden = false; slot.classList.remove('on');
+    receipt.style.animation = 'none'; void receipt.offsetWidth; receipt.style.animation = '';
+    setTimeout(() => slot.classList.add('on'), calm ? 0 : 1500);
+    tell(peak); say(short ? 'Unlimited downside. They did say.' : 'It is doing very well without you.');
+    story = short ? `I shorted $${$('sym').textContent} and now I owe ${round(lost)}.` : `I bought $${$('sym').textContent} at ${usd(paid)}, sold at ${usd(got)}, and it is ${usd(peak)} now.`;
+    copy.hidden = false; copy.textContent = 'copy the receipt';
+    buy.disabled = false; buy.textContent = 'AGAIN'; sell.disabled = true; sell.textContent = 'SOLD'; sell.classList.remove('now');
+    buy.focus({ preventScroll: true });
+    run++;
+  }
+  function again() {
+    slot.hidden = true; copy.hidden = true; buy.textContent = 'BUY'; sell.textContent = 'SELL'; sell.disabled = false;
+    stage = 'idle'; since = performance.now(); list(); say('This one is different.');
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+
+  function tick(now: number) {
+    raf = 0;
+    const t = (now - go) / 1000;
+    if (stage === 'idle') {
+      if (now >= next) {
+        next = now + (calm ? 400 : 90);
+        const wait = Math.min(1, (now - since) / 5000), up = price * (0.0012 + wait * 0.002 + pull * 0.013);
+        price = Math.min(open * 1.9, Math.max(open * 0.6, price + up + (Math.random() - 0.5) * price * 0.007));
+        past.push(price); past.shift(); tell(price);
+        if (now - since > 2600 + envy * 2600) { say(ENVY[envy % ENVY.length]); envy++; }
+      }
+      const l = Math.min(...past), h = Math.max(...past);
+      lo += (l - lo) * 0.12; hi += (h - hi) * 0.12;
+      draw();
+    } else if (stage === 'crash' || stage === 'bag') {
+      const [s, w, h] = overlay();
+      s.translate(0, scroll - scrollY);
+      const k = calm ? 1 : Math.min(1, t / FALL) ** 2.1;
+      price = paid * (1 - 0.969 * k); tell(price, paid);
+      crash(s, w, h, t, line, way, 97, calm);
+      if (stage === 'crash' && t > (calm ? 0.5 : FALL + 1.05)) { stage = 'bag'; sell.disabled = false; sell.classList.add('now'); say(`You are down ${round(STAKE * 0.969)}. Get out while you can.`); sell.focus({ preventScroll: true }); }
+      draw();
+      if (stage === 'bag' && t > FALL + 4) { hold(); return; }
+    } else if (stage === 'moon') {
+      const [s, w, h] = overlay(), from = way[way.length - 1];
+      price = got + (peak - got) * Math.min(1, t / MOON) ** 3; tell(price);
+      moon(s, w, h, t, [Math.min(w - 20, from[0]), from[1] + scroll - scrollY], Math.round((peak / got - 1) * 100), short ? 'against you' : 'without you', calm);
+      if (t > (calm ? 1.7 : LAND)) { done(); draw(); return; }
+      draw();
+    } else return;
+    raf = requestAnimationFrame(tick);
+  }
+  // Nothing moves while you sit on it, so nothing is drawn, except when the page scrolls.
+  function hold() { const wake = () => { if (stage === 'bag' && !raf) raf = requestAnimationFrame(tick); }; addEventListener('scroll', wake, { once: true, passive: true }); addEventListener('resize', wake, { once: true }); }
+
+  buy.addEventListener('click', onBuy);
+  sell.addEventListener('click', onSell);
+  copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(`${story}\n${location.origin}/lab/buyhigh/`); copy.textContent = 'copied'; } catch { copy.textContent = 'no luck'; } });
+  new ResizeObserver(draw).observe(view);
+  list(); draw(); tell(price);
+  // idle only while it can be seen
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && !raf && stage === 'idle') raf = requestAnimationFrame(tick); else if (!e.isIntersecting && stage === 'idle') { cancelAnimationFrame(raf); raf = 0; } }).observe(view);
+  if (location.hostname === 'localhost') Object.assign(window, { buyhigh: { get stage() { return stage; } } });
+</script>
