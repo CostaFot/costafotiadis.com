@@ -1,0 +1,101 @@
+---
+// The rubber duck off the desk on /projects/, at sea. The waves are a real wind
+// spectrum put through an FFT on the GPU (src/lib/sea/), the duck is a distance
+// field traced in the same picture, and he floats on heights read back from it.
+import Lab from '../../../layouts/Lab.astro';
+import { FORCES } from '../../../lib/sea/spectrum';
+
+export const experiment = {
+  title: 'Duck at Sea',
+  description: 'The rubber duck from my desk, on an ocean, in whatever weather you give him. He has seen worse. He has seen my pull requests.',
+  date: '2026-12-23',
+};
+---
+
+<Lab {...experiment}>
+  <div class="lab-bar">
+    <label>wind <input id="wind" type="range" min="0" max={FORCES.length - 1} step="1" value="4" /></label>
+    <label>time <input id="time" type="range" min="0" max="1" step="0.01" value="0.62" /></label>
+    <button id="sound" class="end" aria-pressed="false">sound</button>
+    <button id="reset">reset view</button>
+    <button id="full">full screen</button>
+  </div>
+  <div class="lab-box" id="box">
+    <canvas id="scene" tabindex="0" aria-label="A rubber duck in headphones on the open sea. Drag to look round, scroll to zoom, click him for a quack."></canvas>
+  </div>
+  <p class="lab-hud" id="hud"></p>
+  <p class="lab-hint">
+    Drag to look round, scroll or pinch to zoom, poke the duck. The wind goes from calm to hurricane on the Beaufort scale, and the waves
+    are as high as that much wind raises over 300 km of open water. The duck is not to scale.
+  </p>
+</Lab>
+
+<style>
+  canvas { touch-action: none; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  canvas.on-duck { cursor: pointer; }
+</style>
+
+<script>
+  import { fullscreen, press } from '../../../lib/labkit/gl';
+  import { sea } from '../../../lib/sea/sea';
+  import { soundscape } from '../../../lib/sea/sound';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const canvas = $<HTMLCanvasElement>('scene'), hud = $('hud');
+  const wind = $<HTMLInputElement>('wind'), time = $<HTMLInputElement>('time');
+  const noise = soundscape();
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
+  fullscreen($<HTMLButtonElement>('full'), $('box'));
+
+  try {
+    if (!gl) throw new Error('no WebGL 2');
+    const it = sea(canvas, gl, (t) => {
+      hud.textContent = `force ${t.force}, ${t.name} · ${t.wind.toFixed(0)} m/s · waves ${t.waves.toFixed(1)} m · duck: fine · ${t.fps} fps`;
+      wind.setAttribute('aria-valuetext', `force ${t.force}, ${t.name}`);
+      noise.weather(it.loud, performance.now() / 1000);
+    });
+    it.blow(+wind.value); it.time(+time.value);
+    wind.addEventListener('input', () => it.blow(+wind.value));
+    time.addEventListener('input', () => it.time(+time.value));
+    $('reset').addEventListener('click', () => it.home());
+    $('sound').addEventListener('click', () => { noise.toggle(); press($('sound'), noise.on); });
+
+    const fingers = new Map<number, [number, number]>();
+    let span = 0, moved = 0;
+    const spot = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height] as const; };
+    const apart = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (fingers.size === 1) moved = 0; else span = apart();
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      const was = fingers.get(e.pointerId);
+      if (!was) { canvas.classList.toggle('on-duck', it.over(...spot(e))); return; }
+      const [dx, dy] = [e.clientX - was[0], e.clientY - was[1]];
+      moved += Math.abs(dx) + Math.abs(dy);
+      fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (fingers.size === 1) it.orbit(-dx * 0.006, dy * 0.005);
+      else { const now = apart(); if (span) it.zoom(span / now); span = now; moved = 99; }
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      if (moved < 6 && it.over(...spot(e))) { it.poke(); noise.quack(); }
+      fingers.delete(e.pointerId); span = 0;
+    });
+    canvas.addEventListener('pointercancel', (e) => { fingers.delete(e.pointerId); span = 0; });
+    canvas.addEventListener('wheel', (e) => { e.preventDefault(); it.zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+    canvas.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (k === 'ArrowLeft') it.orbit(0.08, 0); else if (k === 'ArrowRight') it.orbit(-0.08, 0);
+      else if (k === 'ArrowUp') it.orbit(0, 0.06); else if (k === 'ArrowDown') it.orbit(0, -0.06);
+      else if (k === '+' || k === '=') it.zoom(1 / 1.15); else if (k === '-') it.zoom(1.15);
+      else if (k === ' ' || k === 'Enter') { it.poke(); noise.quack(); } else return;
+      e.preventDefault();
+    });
+    if (location.hostname === 'localhost') Object.assign(window, { sea: it });
+  } catch (e) {
+    console.error(e);
+    hud.textContent = 'No sea today: this one needs WebGL 2 with float textures.';
+  }
+</script>

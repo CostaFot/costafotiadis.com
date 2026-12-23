@@ -20,6 +20,7 @@ import { join } from 'node:path';
 
 const CONTRAST_PAGES = [
   '/', '/tag/popular/', '/tag/android/', '/me/', '/elsewhere/', '/things/', '/stats/', '/projects/', '/lab/', '/lab/clippy/',
+  '/lab/sea/', '/lab/slime/', '/lab/modem/', '/lab/inspector/', '/lab/harmonograph/',
   '/going-edge-to-edge-with-compose-without-losing-it/', // Kotlin, a TL;DR, the Pangram panel
   '/at-the-mountains-of-madness-interviews/', // a yap: series eyebrow, callouts
   '/5-stages-of-developer-grief/', // the meme gags' badges and egg count

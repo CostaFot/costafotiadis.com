@@ -4,6 +4,9 @@
 // src/lib/lab.ts) and renders its markup in the slot. Only the header is
 // indexed by search, so a query finds the experiment by name, not by its
 // button labels.
+import { getImage } from 'astro:assets';
+import { stillOf } from '../lib/lab';
+import { SITE } from '../lib/site';
 import Base from './Base.astro';
 
 interface Props {
@@ -12,7 +15,9 @@ interface Props {
   note?: string; // extra sentence after the description, e.g. touch controls
   image?: string; // absolute URL of its own share picture
 }
-const { title, description, note, image } = Astro.props;
+const { title, description, note } = Astro.props;
+const still = stillOf(Astro.url.pathname.split('/')[2]);
+const image = Astro.props.image ?? (still && new URL((await getImage({ src: still, width: 1200, format: 'jpg' })).src, SITE.url).href);
 ---
 <Base title={title} description={description} image={image}>
   <article class="lab">
@@ -30,4 +35,26 @@ const { title, description, note, image } = Astro.props;
   .eyebrow a:hover { text-decoration: underline; }
   .lede { margin: 0.75rem 0 0; color: var(--muted); max-width: 38rem; }
   .lab-stage { margin-left: var(--rail); }
+</style>
+
+<!-- What the bigger experiments share: a stage that fills the screen on
+     request, the row of controls under it, a line of numbers and a hint. -->
+<style is:global>
+  .lab-box { position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: #000; height: clamp(340px, 64vh, 600px); }
+  .lab-box > canvas { display: block; width: 100%; height: 100%; }
+  .lab-box:fullscreen { height: 100%; border: 0; border-radius: 0; }
+  .lab-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.6rem; font-size: 0.85rem; }
+  .lab-bar button, .lab-bar input[type="text"], .lab-bar select {
+    font: inherit; line-height: 1.5; padding: 0.3rem 0.75rem; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--soft); color: var(--fg);
+  }
+  .lab-bar button { cursor: pointer; }
+  .lab-bar button:hover { border-color: var(--accent); }
+  .lab-bar button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-text); }
+  .lab-bar button:disabled { opacity: 0.5; cursor: default; }
+  .lab-bar label { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--muted); }
+  .lab-bar input[type="range"] { accent-color: var(--accent); width: 8.5rem; }
+  .lab-bar .end { margin-left: auto; }
+  .lab-hud { margin: 0.5rem 0 0; font-family: var(--mono); font-size: 0.75rem; color: var(--muted); min-height: 1.6em; }
+  .lab-hint { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--muted); max-width: 38rem; }
 </style>

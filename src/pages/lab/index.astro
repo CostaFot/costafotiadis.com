@@ -1,8 +1,10 @@
 ---
-// The experiments list. Each entry is a folder under src/pages/lab/ that
-// exports an `experiment` object; src/lib/lab.ts collects them, newest first.
+// The experiments, a picture each. Each entry is a folder under src/pages/lab/
+// that exports an `experiment` object; src/lib/lab.ts collects them, best first.
+// The picture is src/images/lab/<slug>.jpg (1200x750).
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import { EXPERIMENTS, LAB_INTRO } from '../../lib/lab';
+import { EXPERIMENTS, LAB_INTRO, stillOf } from '../../lib/lab';
 ---
 <Base title="Lab" description={`${LAB_INTRO} Web experiments by Costa Fotiadis.`}>
   <header class="post-head">
@@ -12,19 +14,30 @@ import { EXPERIMENTS, LAB_INTRO } from '../../lib/lab';
   </header>
 
   <ul class="experiments">
-    {EXPERIMENTS.map((e) => (
-      <li class="card">
-        <div class="card-grid">
-          <p class="eyebrow"><time datetime={e.date}>{e.date}</time></p>
-          <h2><a href={e.href}>{e.title}</a></h2>
-          <p class="ex">{e.description}</p>
-        </div>
-      </li>
-    ))}
+    {EXPERIMENTS.map((e, i) => {
+      const still = stillOf(e.slug);
+      return (
+        <li>
+          <a href={e.href}>
+            {still && <Image src={still} alt="" widths={[400, 800, 1200]} sizes={i && !(i === EXPERIMENTS.length - 1 && i % 2) ? '(max-width: 40rem) 92vw, 22rem' : '(max-width: 46rem) 92vw, 44rem'} loading={i < 3 ? 'eager' : 'lazy'} />}
+            <h2>{e.title}</h2>
+          </a>
+          <p>{e.description}</p>
+        </li>
+      );
+    })}
   </ul>
 </Base>
 
 <style>
   .lede { margin: 0.75rem 0 0; color: var(--muted); max-width: 38rem; }
-  .experiments { list-style: none; margin: 0 0 0 var(--rail); padding: 0; }
+  .experiments { list-style: none; margin: 0 0 0 var(--rail); padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.2rem 1.4rem; }
+  li:first-child, li:last-child:nth-child(even) { grid-column: 1 / -1; }
+  a { display: block; color: inherit; text-decoration: none; }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; border: 1px solid var(--border); border-radius: 8px; }
+  li:first-child img, li:last-child:nth-child(even) img { aspect-ratio: 2 / 1; }
+  h2 { margin: 0.8rem 0 0; font-size: 1.3rem; line-height: 1.25; }
+  a:hover h2 { color: var(--accent-text); }
+  li p { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.95rem; }
+  @media (max-width: 40rem) { .experiments { grid-template-columns: minmax(0, 1fr); } }
 </style>

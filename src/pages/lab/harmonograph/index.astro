@@ -1,102 +1,219 @@
 ---
+// A Victorian drawing machine: two pendulums move the pen, two more push it off
+// course, and friction draws the drawing. The first one it makes is the print
+// that hangs over the desk on /projects/ (src/lib/room/textures.ts).
 import Lab from '../../../layouts/Lab.astro';
 
 export const experiment = {
   title: 'Harmonograph',
-  description: 'Pendulum drawings from four decaying sine waves. Click for a new one.',
+  description: 'A pen on swinging pendulums. Throw it, watch it draw, and listen to the chord it is drawing.',
   date: '2026-08-27',
 };
+const CHORDS = [
+  ['1:1', 'unison'], ['2:1', 'octave'], ['3:2', 'fifth'], ['4:3', 'fourth'], ['5:3', 'sixth'], ['5:4', 'third'], ['5:2', 'tenth'], ['7:4', 'seventh, out of tune'],
+];
 ---
 
 <Lab {...experiment}>
-  <canvas id="scene"></canvas>
+  <div class="lab-bar">
+    <select id="chord" aria-label="Interval between the pendulums">{CHORDS.map(([r, name]) => <option value={r} selected={r === '5:2'}>{`${r} ${name}`}</option>)}</select>
+    <button id="ways" title="Swing round in circles, or only side to side">rotary</button>
+    <label>friction <input id="drag" type="range" min="1" max="12" step="0.1" value="3.8" /></label>
+    <label>out of tune <input id="off" type="range" min="0" max="20" step="0.1" value="2.5" /></label>
+  </div>
+  <div class="table" id="table">
+    <canvas id="paper" aria-label="The drawing. Drag the pen and let go to throw it, click for a new drawing."></canvas>
+    <canvas id="arms" aria-hidden="true"></canvas>
+  </div>
+  <div class="lab-bar under">
+    <button id="fresh">new sheet</button>
+    <button id="again">again, on top</button>
+    <button id="listen" aria-pressed="false">listen</button>
+    <button id="save" class="end">save it</button>
+  </div>
+  <p class="lab-hint">Drag the pen and let go to throw it yourself. Two pendulums a fifth apart draw a fifth and sound like one: listen puts one axis in your left ear and the other in your right.</p>
 </Lab>
 
 <style>
-  canvas {
-    width: 100%;
-    aspect-ratio: 1;
-    max-height: 70dvh;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--soft);
-    cursor: pointer;
-  }
+  /* paper and wood whatever the theme, like the print on the desk */
+  .table { position: relative; padding: clamp(0.8rem, 4vw, 2.2rem); border-radius: 8px; background: linear-gradient(160deg, #4a3222, #2c1c12); touch-action: none; cursor: grab; }
+  .table:active { cursor: grabbing; }
+  canvas { display: block; }
+  #paper { width: 100%; aspect-ratio: 1; background: #f3ecdf; border-radius: 2px; box-shadow: 0 2px 3px rgba(0, 0, 0, .4), 0 18px 40px rgba(0, 0, 0, .45); }
+  #arms { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .table { max-width: min(100%, 82dvh); margin: 0 auto; }
+  .under { margin-top: 0.6rem; }
 </style>
 
 <script>
-  const canvas = document.getElementById('scene') as HTMLCanvasElement;
-  const ctx = canvas.getContext('2d')!;
-  const dpr = window.devicePixelRatio || 1;
+  import { press } from '../../../lib/labkit/gl';
 
-  // Two pendulums per axis: x = A1 sin(f1 t + p1) e^(-d1 t) + A2 sin(f2 t + p2) e^(-d2 t), same for y.
-  type Pendulum = { f: number; p: number; d: number; a: number };
-  let pendulums: Pendulum[] = [];
-  let t = 0;
-  let prev: [number, number] | null = null;
-  let raf = 0;
-  let last = 0;
-  const DURATION = 20; // seconds to trace the whole curve
-  const T_END = 900;
+  type Throw = { a: number; b: number; rotary: boolean; mix: number; ax: number; ay: number; px: number; py: number; qx: number; qy: number; d: number; off: number; hue: number; light: number };
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const table = $('table'), paper = $<HTMLCanvasElement>('paper'), arms = $<HTMLCanvasElement>('arms');
+  const pen = paper.getContext('2d')!, rods = arms.getContext('2d')!;
+  const chord = $<HTMLSelectElement>('chord'), friction = $<HTMLInputElement>('drag'), detune = $<HTMLInputElement>('off');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SPEED = 34; // how much pendulum time goes by in a second
+  const STEP = 0.02;
+  const TAU = Math.PI * 2;
+  const INKS: [number, number][] = [[16, 40], [212, 34], [345, 36], [165, 26], [268, 40]];
 
-  const rand = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
+  // the one on the wall, word for word
+  const PRINT: Throw = { a: 2, b: 5, rotary: true, mix: 0.35, ax: 1, ay: 1, px: 0, py: 1.4, qx: 0.5, qy: 2.1, d: 0.0038, off: 0.0025, hue: 16, light: 40 };
+  let sheet: Throw[] = [PRINT];
+  let rotary = true;
 
-  function newDrawing() {
-    // Near-integer frequency ratios give the classic braided shapes;
-    // the tiny offset makes the curve precess instead of retracing itself.
-    pendulums = Array.from({ length: 4 }, () => ({
-      f: Math.round(rand(1, 4)) + rand(-0.02, 0.02),
-      p: rand(0, Math.PI * 2),
-      d: rand(0.003, 0.008),
-      a: rand(0.3, 0.7),
-    }));
-    t = 0;
-    prev = null;
-    last = performance.now();
-    const w = canvas.clientWidth;
-    canvas.width = w * dpr;
-    canvas.height = canvas.clientHeight * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-    ctx.lineWidth = 0.8;
-    ctx.globalAlpha = 0.55;
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(tick);
+  /** Where the pen is, -1 to 1 both ways. */
+  function at(q: Throw, t: number): [number, number] {
+    const s = (f: number, p: number, d = q.d) => Math.sin(f * t + p) * Math.exp(-d * t);
+    const n = 1 + q.mix;
+    return q.rotary
+      ? [(q.ax * s(q.a, q.px) + q.mix * s(q.b + q.off, q.qx, q.d * 1.05)) / n, (q.ay * s(q.a + q.off * 0.8, q.py, q.d * 0.95) + q.mix * s(q.b, q.qy, q.d * 1.05)) / n]
+      : [q.ax * s(q.b + q.off, q.px), q.ay * s(q.a, q.py)];
   }
+  const end = (q: Throw) => Math.min(1100, 3.6 / q.d);
 
-  function point(time: number): [number, number] {
-    const [x1, x2, y1, y2] = pendulums;
-    const s = Math.min(canvas.clientWidth, canvas.clientHeight) / 2 - 12;
-    const swing = (p: Pendulum) => p.a * Math.sin(p.f * time + p.p) * Math.exp(-p.d * time);
-    // Normalise by the summed amplitudes so the curve always fits the canvas.
-    return [
-      canvas.clientWidth / 2 + (s * (swing(x1) + swing(x2))) / (x1.a + x2.a),
-      canvas.clientHeight / 2 + (s * (swing(y1) + swing(y2))) / (y1.a + y2.a),
-    ];
-  }
-
-  function tick(now: number) {
-    // Advance by wall-clock time so the trace takes DURATION seconds on any
-    // refresh rate, then draw that slice as many small segments.
-    const dt = Math.min(now - last, 500) / 1000;
-    last = now;
-    const target = Math.min(T_END, t + (dt / DURATION) * T_END);
-    ctx.beginPath();
-    while (t < target) {
-      t += 0.01;
-      const pt = point(t);
-      if (prev) {
-        ctx.moveTo(prev[0], prev[1]);
-        ctx.lineTo(pt[0], pt[1]);
-      }
-      prev = pt;
+  /** Ink from t0 to t1. A pen that slows down leaves more of it. */
+  function ink(c: CanvasRenderingContext2D, size: number, q: Throw, t0: number, t1: number) {
+    c.lineCap = 'butt';
+    const r = size * 0.44, m = size / 2;
+    let [x, y] = at(q, t0);
+    for (let t = t0; t < t1;) {
+      const go = Math.min(t + STEP * 6, t1), k = t / end(q);
+      c.beginPath(); c.moveTo(m + x * r, m + y * r);
+      let long = 0;
+      while (t < go) { t = Math.min(t + STEP, go); const [u, v] = at(q, t); long += Math.hypot(u - x, v - y); x = u; y = v; c.lineTo(m + x * r, m + y * r); }
+      const slow = 1 / (1 + long * 1.6);
+      c.lineWidth = (size / 720) * (0.75 + slow * 0.95);
+      c.strokeStyle = `hsla(${q.hue + k * 20}, 88%, ${q.light + k * 6}%, ${0.34 + slow * 0.34})`;
+      c.stroke();
     }
-    ctx.stroke();
-    // Stop once every pendulum has decayed to (almost) nothing.
-    if (t < T_END) raf = requestAnimationFrame(tick);
+  }
+  function blank(c: CanvasRenderingContext2D, size: number) {
+    c.globalCompositeOperation = 'source-over';
+    c.fillStyle = '#f3ecdf'; c.fillRect(0, 0, size, size);
+    c.globalCompositeOperation = 'multiply'; // ink over ink gets darker
   }
 
-  canvas.addEventListener('click', newDrawing);
-  window.addEventListener('resize', newDrawing);
-  newDrawing();
+  // ---- drawing it, a bit every frame ---------------------------------------------------------
+  let now = 0, last = 0, raf = 0, size = 0, held = false, hand: [number, number] = [0, 0];
+  const top = () => sheet[sheet.length - 1];
+  function machine() {
+    const box = table.getBoundingClientRect(), p = paper.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    if (arms.width !== Math.round(box.width * dpr)) { arms.width = Math.round(box.width * dpr); arms.height = Math.round(box.height * dpr); }
+    rods.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rods.clearRect(0, 0, box.width, box.height);
+    if (!held && now >= end(top())) return; // done: the arms swing out of the way
+    const [u, v] = held ? hand : at(top(), now);
+    const [x, y] = [p.left - box.left + p.width * (0.5 + u * 0.44), p.top - box.top + p.height * (0.5 + v * 0.44)];
+    const rod = (fx: number, fy: number, shadow: boolean) => {
+      const g = shadow ? 7 : 0;
+      rods.strokeStyle = shadow ? 'rgba(0,0,0,.16)' : '#b98d4b'; rods.lineWidth = shadow ? 6 : 5;
+      rods.beginPath(); rods.moveTo(fx + g, fy + g); rods.lineTo(x + g, y + g); rods.stroke();
+      if (!shadow) { rods.strokeStyle = 'rgba(255,240,200,.55)'; rods.lineWidth = 1.2; rods.beginPath(); rods.moveTo(fx, fy - 1); rods.lineTo(x, y - 1); rods.stroke(); }
+    };
+    rods.lineCap = 'round';
+    for (const s of [true, false]) { rod(box.width + 20, p.height * 0.35 + y * 0.35, s); rod(p.width * 0.35 + x * 0.35, box.height + 20, s); }
+    rods.fillStyle = '#2b2018'; rods.beginPath(); rods.arc(x, y, 9, 0, TAU); rods.fill();
+    rods.fillStyle = '#d8ad62'; rods.beginPath(); rods.arc(x, y, 6, 0, TAU); rods.fill();
+    rods.fillStyle = `hsl(${top().hue}, 88%, ${top().light}%)`; rods.beginPath(); rods.arc(x, y, 2.6, 0, TAU); rods.fill();
+  }
+  function tick(ms: number) {
+    raf = 0;
+    const q = top(), to = still ? end(q) : Math.min(end(q), now + Math.min(0.1, (ms - last) / 1000) * SPEED);
+    last = ms;
+    if (!held) { ink(pen, size, q, now, to); now = to; }
+    machine(); tune();
+    if (held || now < end(q)) run();
+  }
+  const run = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  function start() { now = 0; last = performance.now(); run(); }
+  function redraw() {
+    const want = Math.round(paper.clientWidth * Math.min(2, devicePixelRatio || 1));
+    if (!want || want === size) return;
+    size = paper.width = paper.height = want;
+    blank(pen, size);
+    sheet.forEach((q, i) => ink(pen, size, q, 0, i < sheet.length - 1 ? end(q) : now));
+    machine();
+  }
+  const settings = () => { const [b, a] = chord.value.split(':').map(Number); return { a, b, rotary, d: +friction.value / 1000, off: +detune.value / 1000 }; };
+  function swing(over: Partial<Throw> = {}): Throw {
+    const any = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
+    const [hue, light] = INKS[(INKS.findIndex(([h]) => h === top().hue) + 1) % INKS.length];
+    const px = any(0, TAU), turn = Math.random() < 0.5 ? 1 : -1, q0 = any(0, TAU);
+    return { ...settings(), mix: any(0.3, 0.75), ax: any(0.75, 1), ay: any(0.75, 1), px, py: px + any(0.9, 1.9), qx: q0, qy: q0 + turn * any(1, 1.9), hue, light, ...over };
+  }
+  function fresh(q = swing()) { sheet = [q]; blank(pen, size); start(); }
+  function over(q = swing()) { ink(pen, size, top(), now, end(top())); sheet = [...sheet.slice(-5), q]; start(); }
+
+  // ---- the chord: across in one ear, up and down in the other ------------------------------
+  let ears: { ctx: AudioContext; out: GainNode; low: OscillatorNode[]; high: OscillatorNode[]; lg: GainNode[]; hg: GainNode[] } | undefined, on = false;
+  function plug() {
+    const ctx = new AudioContext(), out = ctx.createGain(), two = ctx.createChannelMerger(2);
+    out.gain.value = 0; two.connect(out).connect(ctx.destination);
+    const voices = () => [0, 1].map((ear) => { const o = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = 0; o.connect(g).connect(two, 0, ear); o.start(); return [o, g] as const; });
+    const low = voices(), high = voices();
+    ears = { ctx, out, low: low.map((v) => v[0]), high: high.map((v) => v[0]), lg: low.map((v) => v[1]), hg: high.map((v) => v[1]) };
+  }
+  function tune() {
+    if (!ears) return;
+    const q = top(), t = ears.ctx.currentTime, left = held || now >= end(q) ? 0 : Math.exp(-q.d * now), base = 165 / q.a;
+    const set = (p: AudioParam, v: number) => p.setTargetAtTime(v, t, 0.03);
+    set(ears.out.gain, on && !document.hidden ? 0.16 * left : 0);
+    // a rotary one has both pendulums in both ears, a lateral one has one in each
+    ears.low.forEach((o, e) => set(o.frequency, base * (q.a + (e ? q.off * 0.8 : 0))));
+    ears.high.forEach((o, e) => set(o.frequency, base * (q.b + (e ? 0 : q.off))));
+    ears.lg.forEach((g, e) => set(g.gain, q.rotary ? 0.6 : e ? 0.8 : 0));
+    ears.hg.forEach((g, e) => set(g.gain, q.rotary ? 0.6 * q.mix : e ? 0 : 0.8));
+  }
+  $('listen').addEventListener('click', () => { if (!ears) plug(); void ears!.ctx.resume(); on = !on; press($('listen'), on); if (on && now >= end(top())) fresh(); tune(); });
+  document.addEventListener('visibilitychange', tune);
+
+  // ---- hands ----------------------------------------------------------------------------------
+  const spot = (e: PointerEvent): [number, number] => { const p = paper.getBoundingClientRect(), k = (v: number) => Math.max(-1, Math.min(1, v)); return [k((e.clientX - p.left - p.width / 2) / (p.width * 0.44)), k((e.clientY - p.top - p.height / 2) / (p.height * 0.44))]; };
+  let trail: [number, number, number][] = [], from: [number, number] = [0, 0], finger = -1;
+  table.addEventListener('pointerdown', (e) => { if (finger !== -1) return; finger = e.pointerId; table.setPointerCapture(finger); from = [e.clientX, e.clientY]; trail = []; });
+  table.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== finger) return;
+    if (!held && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6) return;
+    if (!held) { held = true; run(); }
+    hand = spot(e);
+    trail.push([...hand, e.timeStamp]);
+    trail = trail.filter((p) => e.timeStamp - p[2] < 90);
+  });
+  table.addEventListener('pointerup', (e) => {
+    if (e.pointerId !== finger) return;
+    finger = -1;
+    if (!held) { fresh(); return; }
+    held = false;
+    const [x, y, t0] = trail[0] ?? [...hand, e.timeStamp], s = Math.max(0.016, (e.timeStamp - t0) / 1000) * SPEED;
+    // the swing that is here, going that way, right now
+    const q = swing();
+    const one = (pos: number, v: number, f: number, second: number) => {
+      const want = q.rotary ? pos * (1 + q.mix) - q.mix * Math.sin(second) : pos, speed = (v / f) * (q.rotary ? 1 + q.mix : 1);
+      return [Math.min(1, Math.max(0.12, Math.hypot(want, speed))), Math.atan2(want, speed)];
+    };
+    [q.ax, q.px] = one(hand[0], (hand[0] - x) / s, q.rotary ? q.a : q.b, q.qx);
+    [q.ay, q.py] = one(hand[1], (hand[1] - y) / s, q.a, q.qy);
+    fresh(q);
+  });
+  table.addEventListener('pointercancel', () => { finger = -1; held = false; });
+  $('fresh').addEventListener('click', () => fresh());
+  $('again').addEventListener('click', () => over());
+  chord.addEventListener('change', () => fresh());
+  $('ways').addEventListener('click', () => { rotary = !rotary; $('ways').textContent = rotary ? 'rotary' : 'side to side'; fresh(); });
+  // the sliders redo the same throw, so what they change is all that changes
+  for (const s of [friction, detune]) s.addEventListener('input', () => { const { d, off } = settings(); sheet = [...sheet.slice(0, -1), { ...top(), d, off }]; const was = size; size = 0; now = end(top()); redraw(); size = was; });
+  $('save').addEventListener('click', () => {
+    const big = Object.assign(document.createElement('canvas'), { width: 3000, height: 3000 }), c = big.getContext('2d')!;
+    blank(c, 3000);
+    for (const q of sheet) ink(c, 3000, q, 0, end(q));
+    big.toBlob((b) => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'harmonograph.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
+  });
+
+  new ResizeObserver(redraw).observe(paper);
+  redraw();
+  start();
+  if (location.hostname === 'localhost') Object.assign(window, { harmonograph: { fresh, over, swing, finish: () => { ink(pen, size, top(), now, end(top())); now = end(top()); } } });
 </script>

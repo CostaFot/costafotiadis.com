@@ -1,0 +1,341 @@
+---
+// A slime mould, half a million particles of it on the GPU (src/lib/slime/).
+// Each one sniffs the trail ahead, turns towards the strongest and leaves some
+// of its own; the veins come out of that, nothing draws them. The Tokyo dish is
+// the 2010 experiment (Tero et al., Science 327): oats where the cities are,
+// slime where Tokyo is, and a network that looks like the railway.
+import Lab from '../../../layouts/Lab.astro';
+
+export const experiment = {
+  title: 'Slime',
+  description:
+    'In 2010 researchers put oats where the cities around Tokyo are, let a slime mould loose on them, and it came up with something close to the railway. Here is one to try it with.',
+  date: '2026-12-23',
+};
+---
+
+<Lab {...experiment}>
+  <div class="lab-bar">
+    <button id="tokyo" aria-pressed="true">Tokyo</button>
+    <button id="words" aria-pressed="false">words</button>
+    <button id="wild" aria-pressed="false">wild</button>
+    <input id="text" type="text" maxlength="24" value="NO SLOP" aria-label="What the slime should write" spellcheck="false" hidden />
+    <button id="again" class="end">start over</button>
+    <button id="full">full screen</button>
+  </div>
+  <div class="lab-box" id="box">
+    <canvas id="scene" aria-label="A slime mould growing. Click to feed it, drag to stir it."></canvas>
+    <canvas id="over" aria-hidden="true"></canvas>
+  </div>
+  <p class="lab-hud" id="hud"></p>
+  <div class="lab-bar" id="rail-bar">
+    <button id="rail" aria-pressed="false">show the real railway</button>
+  </div>
+  <p class="lab-hint">
+    Click to drop an oat, drag to stir. No particle knows where the oats are or what the others are up to: it smells three spots ahead of it,
+    turns to the strongest and leaves a trail. The paths nobody uses fade.
+    The experiment is <a href="https://doi.org/10.1126/science.1177894">Tero et al., 2010</a>, the particles are Jeff Jones's.
+  </p>
+</Lab>
+
+<style>
+  #scene { touch-action: pan-y; cursor: crosshair; }
+  .lab-box > #over { position: absolute; inset: 0; pointer-events: none; }
+  #text { width: 12rem; min-width: 0; }
+  #rail-bar { margin: 0.6rem 0 0; }
+  #rail-bar[hidden], #text[hidden] { display: none; }
+</style>
+
+<script>
+  import { FULL, bind, free, fullscreen, loop, press, program, target, type Target } from '../../../lib/labkit/gl';
+  import { DROP_FS, DROP_VS, FADE, MOVE, SHOW, SPAWN } from '../../../lib/slime/shaders';
+  import { CITIES, projection } from '../../../lib/slime/tokyo';
+  import kanto from '../../../lib/slime/kanto.json';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const box = $('box');
+  const canvas = $<HTMLCanvasElement>('scene');
+  const over = $<HTMLCanvasElement>('over');
+  const hud = $('hud');
+  const text = $<HTMLInputElement>('text');
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+  const ok = gl && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+
+  // crowd: particles per pixel. sa, ra: how far to the side they smell and how sharply they turn (radians).
+  // so, ss: how far ahead they smell and how far they step, in pixels of an 800 px dish. keep, spread: how the
+  // trail fades and widens. cap: the strongest smell there is. scent: how far off an oat can be smelled.
+  // birth: the share that start again from an oat every step. roam: for how many steps it
+  // only spreads out, a sheet over everything, before it thins to veins (the real one does the same).
+  type Dish = { crowd: number; sa: number; ra: number; so: number; ss: number; keep: number; spread: number; feed: number; jitter: number; gain: number; drop: number; cap: number; scent: number; birth: number; roam: number };
+  const DISHES: Record<string, Dish> = {
+    tokyo: { crowd: 0.2, sa: 0.4, ra: 0.6, so: 16, ss: 1.1, keep: 0.93, spread: 0.7, feed: 2.4, jitter: 0.12, gain: 0.35, drop: 0.5, cap: 4, scent: 0.5, birth: 0.002, roam: 900 },
+    words: { crowd: 0.5, sa: 0.5, ra: 0.9, so: 6, ss: 1.1, keep: 0.92, spread: 0.6, feed: 0.5, jitter: 0.1, gain: 0.28, drop: 0.35, cap: 1.2, scent: 6, birth: 0, roam: 0 },
+    wild: { crowd: 0.9, sa: 0.45, ra: 0.9, so: 11, ss: 1.3, keep: 0.93, spread: 0.6, feed: 1.6, jitter: 0.05, gain: 0.22, drop: 0.35, cap: 1.2, scent: 1, birth: 0.0005, roam: 0 },
+  };
+
+  if (!ok) {
+    hud.textContent = 'This one needs WebGL 2 with float textures, and the browser has neither to spare.';
+  } else {
+    const small = Math.min(screen.width, screen.height) < 700;
+    const SIDE = small ? 512 : 1024;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const spawn = program(gl, FULL, SPAWN);
+    const move = program(gl, FULL, MOVE);
+    const drop = program(gl, DROP_VS, DROP_FS);
+    const fade = program(gl, FULL, FADE);
+    const show = program(gl, FULL, SHOW);
+    gl.bindVertexArray(gl.createVertexArray());
+
+    const U32: [number, number, number] = [gl.RGBA32UI, gl.RGBA_INTEGER, gl.UNSIGNED_INT];
+    const F16: [number, number, number] = [gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT];
+    let agents = [0, 1].map(() => target(gl, SIDE, SIDE, U32, gl.NEAREST, gl.CLAMP_TO_EDGE));
+    let trail: Target[] = [];
+    let fresh: Target | undefined;
+    const ground = target(gl, 1, 1, [gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE], gl.LINEAR, gl.CLAMP_TO_EDGE);
+
+    let W = 0, H = 0, K = 1; // the dish in pixels, and its scale against an 800 px one
+    let mode = 'tokyo';
+    let dish = DISHES.tokyo;
+    let count = 0;
+    let steps = 0;
+    let real = false;
+    let oats: [number, number][] = []; // the visitor's own, 0 to 1
+    const finger = { x: 0, y: 0, dx: 0, dy: 0 };
+    let ema = 16;
+    let pace = 1; // steps a frame can afford, as a share of what it wants
+
+    // ---- the dish: red is where slime may go, green is food, blue its smell ------------------------
+    const plate = document.createElement('canvas');
+    const smell = document.createElement('canvas');
+    let births: number[] = [];
+    function lay() {
+      plate.width = W; plate.height = H;
+      const c = plate.getContext('2d', { willReadFrequently: true })!;
+      births = [];
+      const oat = (x: number, y: number, r: number) => { births.push(x, y); c.fillStyle = '#ff0'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+      c.fillStyle = mode === 'tokyo' ? '#000' : '#f00';
+      c.fillRect(0, 0, W, H);
+      if (mode === 'tokyo') {
+        const { at } = projection(W, H);
+        c.fillStyle = '#f00';
+        for (const ring of kanto.land) {
+          c.beginPath();
+          for (let i = 0; i < ring.length; i += 2) c.lineTo(...at(ring[i] / 1000, ring[i + 1] / 1000));
+          c.fill();
+        }
+        for (const [, lon, lat] of CITIES) oat(...at(lon, lat), 3.4 * K);
+      } else if (mode === 'words') {
+        const lines = wrap(text.value.trim() || 'slime');
+        let pt = 400 * K;
+        const font = () => { c.font = `800 ${pt}px "Bricolage Grotesque Variable", "Inter Variable", sans-serif`; };
+        font();
+        pt *= Math.min((W * 0.86) / Math.max(...lines.map((l) => c.measureText(l).width)), (H * 0.8) / (pt * lines.length * 0.95));
+        font();
+        c.strokeStyle = '#ff0'; c.fillStyle = '#f00'; c.lineWidth = 7 * K; c.lineJoin = 'round'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        // the outline alone: the font's own strokes overlap, so what is inside the letter is wiped again
+        for (const pen of ['strokeText', 'fillText'] as const) lines.forEach((l, i) => c[pen](l, W / 2, H / 2 + (i - (lines.length - 1) / 2) * pt * 0.95 + pt * 0.04));
+      }
+      for (const [x, y] of oats) oat(x * W, y * H, (mode === 'wild' ? 5 : 3.4) * K);
+      // the smell: a soft halo round every oat, sharper round a letter
+      smell.width = W; smell.height = H;
+      const n = smell.getContext('2d')!;
+      n.globalCompositeOperation = 'lighter';
+      if (mode === 'words') { n.filter = `blur(${7 * K}px)`; n.drawImage(plate, 0, 0); n.drawImage(plate, 0, 0); n.filter = 'none'; }
+      const R = 95 * K;
+      for (let i = 0; i < births.length; i += 2) {
+        const [x, y] = [births[i], births[i + 1]];
+        const g = n.createRadialGradient(x, y, 0, x, y, R);
+        g.addColorStop(0, '#0f0'); g.addColorStop(0.35, '#060'); g.addColorStop(1, '#000');
+        n.fillStyle = g; n.fillRect(x - R, y - R, 2 * R, 2 * R);
+      }
+      const px = c.getImageData(0, 0, W, H), halo = n.getImageData(0, 0, W, H).data;
+      for (let i = 0; i < halo.length; i += 4) px.data[i + 2] = halo[i + 1];
+      gl!.bindTexture(gl!.TEXTURE_2D, ground.tex);
+      gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA8, gl!.RGBA, gl!.UNSIGNED_BYTE, px);
+      trace();
+    }
+    // two or three words go on a line each when the dish is taller than the line would be
+    const wrap = (s: string) => (s.includes(' ') && (s.length > 12 || W < H * 1.1) ? s.split(/\s+/) : [s]);
+
+    // ---- what lies over it: the oats, their names, the railway ------------------
+    function trace() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const [w, h] = [box.clientWidth, box.clientHeight];
+      over.width = w * dpr; over.height = h * dpr;
+      const c = over.getContext('2d')!;
+      c.scale(dpr, dpr);
+      const oat = (x: number, y: number) => { c.fillStyle = '#fff6dc'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); c.stroke(); };
+      if (mode === 'tokyo') {
+        const { at } = projection(w, h);
+        if (real) {
+          c.lineJoin = 'round';
+          for (const [style, width] of [['rgba(0,10,20,.75)', 4], ['#5cd0ff', 1.6]] as const) {
+            c.strokeStyle = style; c.lineWidth = width;
+            for (const line of kanto.rail) {
+              c.beginPath();
+              for (let i = 0; i < line.length; i += 2) c.lineTo(...at(line[i] / 1000, line[i + 1] / 1000));
+              c.stroke();
+            }
+          }
+        }
+        c.font = '500 10px "JetBrains Mono Variable", monospace';
+        for (const [name, lon, lat] of CITIES) {
+          const [x, y] = at(lon, lat);
+          oat(x, y);
+          if (w < 560 && !['Tokyo', 'Yokohama', 'Mito', 'Kōfu', 'Chōshi', 'Utsunomiya'].includes(name)) continue;
+          c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.75)'; c.fillStyle = 'rgba(255,246,220,.9)';
+          const left = x + 7 + c.measureText(name).width > w - 4;
+          c.textAlign = left ? 'right' : 'left';
+          c.strokeText(name, x + (left ? -7 : 7), y - 5); c.fillText(name, x + (left ? -7 : 7), y - 5);
+        }
+      }
+      for (const [x, y] of oats) oat(x * w, y * h);
+    }
+
+    // ---- a fresh dish ------------------------------------------------------------
+    const on = (p: { p: WebGLProgram }, t: Target | null) => {
+      gl!.useProgram(p.p);
+      gl!.bindFramebuffer(gl!.FRAMEBUFFER, t ? t.fbo : null);
+      gl!.viewport(0, 0, t ? t.w : canvas.width, t ? t.h : canvas.height);
+    };
+    function sow() {
+      dish = DISHES[mode];
+      count = Math.min(SIDE * SIDE, Math.round(W * H * dish.crowd));
+      steps = 0;
+      lay();
+      for (const t of trail) { gl!.bindFramebuffer(gl!.FRAMEBUFFER, t.fbo); gl!.clearColor(0, 0, 0, 1); gl!.clear(gl!.COLOR_BUFFER_BIT); }
+      on(spawn, agents[0]);
+      bind(gl!, 0, ground.tex, spawn.u.ground);
+      gl!.uniform2f(spawn.u.size, W, H);
+      gl!.uniform1ui(spawn.u.seed, (Math.random() * 1e6) | 0);
+      const [tx, ty] = projection(W, H).at(CITIES[0][1], CITIES[0][2]);
+      if (mode === 'tokyo') gl!.uniform3f(spawn.u.from, tx, ty, 26 * K);
+      else if (mode === 'wild') gl!.uniform3f(spawn.u.from, W / 2, H / 2, Math.min(W, H) * 0.3);
+      else gl!.uniform3f(spawn.u.from, 0, 0, 0);
+      gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+      if (still) for (let i = 0; i < 900; i++) step();
+    }
+
+    function step() {
+      const g = gl!;
+      on(move, agents[1]);
+      bind(g, 0, agents[0].tex, move.u.agents);
+      bind(g, 1, trail[0].tex, move.u.trail);
+      bind(g, 2, ground.tex, move.u.ground);
+      g.uniform2f(move.u.size, W, H);
+      g.uniform1f(move.u.sa, dish.sa); g.uniform1f(move.u.ra, dish.ra);
+      g.uniform1f(move.u.so, dish.so * K); g.uniform1f(move.u.ss, dish.ss * K);
+      g.uniform1f(move.u.jitter, dish.jitter);
+      g.uniform1f(move.u.cap, dish.cap); g.uniform1f(move.u.scent, dish.scent); g.uniform1f(move.u.birth, dish.birth);
+      g.uniform1f(move.u.eager, dish.roam ? Math.max(0, Math.min(1, (dish.roam - steps) / (dish.roam * 0.3))) : 0);
+      const n = Math.min(48, births.length / 2);
+      g.uniform1i(move.u.oatCount, n);
+      if (n) g.uniform2fv(move.u.oats, births.slice(-2 * n));
+      g.uniform4f(move.u.finger, finger.x, finger.y, finger.dx, finger.dy);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+      agents = [agents[1], agents[0]];
+
+      on(drop, fresh!);
+      g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT);
+      g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE);
+      bind(g, 0, agents[0].tex, drop.u.agents);
+      g.uniform2f(drop.u.size, W, H);
+      g.uniform1f(drop.u.drop, dish.drop);
+      g.drawArrays(g.POINTS, 0, count);
+      g.disable(g.BLEND);
+
+      on(fade, trail[1]);
+      bind(g, 0, trail[0].tex, fade.u.trail);
+      bind(g, 1, fresh!.tex, fade.u.fresh);
+      bind(g, 2, ground.tex, fade.u.ground);
+      g.uniform1f(fade.u.keep, dish.keep); g.uniform1f(fade.u.spread, dish.spread); g.uniform1f(fade.u.feed, dish.feed);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+      trail = [trail[1], trail[0]];
+      finger.dx *= 0.8; finger.dy *= 0.8;
+      if (Math.abs(finger.dx) + Math.abs(finger.dy) < 0.05) finger.dx = finger.dy = 0;
+      steps++;
+    }
+
+    function draw() {
+      const g = gl!;
+      on(show, null);
+      bind(g, 0, trail[0].tex, show.u.trail);
+      bind(g, 1, ground.tex, show.u.ground);
+      g.uniform2f(show.u.size, W, H);
+      g.uniform1f(show.u.gain, dish.gain);
+      g.uniform1f(show.u.land, mode === 'tokyo' ? 1 : 0);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+    }
+
+    // The dish has a fixed number of pixels whatever the screen, so it grows alike everywhere.
+    function resize() {
+      const [w, h] = [box.clientWidth, box.clientHeight];
+      if (!w || !h) return;
+      const area = small ? 340e3 : 1000e3;
+      const s = Math.min(Math.sqrt(area / (w * h)), Math.max(1.6, devicePixelRatio || 1));
+      const [nw, nh] = [Math.round(w * s), Math.round(h * s)];
+      if (nw === W && nh === H) return;
+      W = nw; H = nh; K = Math.min(H, W * 0.8) / 800;
+      canvas.width = W; canvas.height = H;
+      free(gl!, ...trail, fresh);
+      trail = [0, 1].map(() => target(gl!, W, H, F16, gl!.LINEAR, gl!.CLAMP_TO_EDGE));
+      fresh = target(gl!, W, H, F16, gl!.NEAREST, gl!.CLAMP_TO_EDGE);
+      sow();
+    }
+
+    // ---- hands -----------------------------------------------------------------------
+    let down: { x: number; y: number; far: boolean } | null = null;
+    const spot = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height] as const; };
+    canvas.addEventListener('pointerdown', (e) => { const [x, y] = spot(e); down = { x, y, far: false }; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const [x, y] = spot(e);
+      const [dx, dy] = [(x - down.x) * W, (y - down.y) * H];
+      if (!down.far && Math.hypot(dx, dy) < 8 * K) return;
+      down = { x, y, far: true };
+      const top = 9 * K, len = Math.hypot(dx, dy) || 1, f = Math.min(top, len) / len;
+      Object.assign(finger, { x: x * W, y: y * H, dx: dx * f, dy: dy * f });
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      if (down && !down.far) { oats.push([...spot(e)]); lay(); if (still) { for (let i = 0; i < 500; i++) step(); draw(); } }
+      down = null;
+    });
+    canvas.addEventListener('pointercancel', () => { down = null; });
+
+    const again = () => { oats = []; sow(); draw(); };
+    function pick(m: string) {
+      mode = m;
+      for (const id of Object.keys(DISHES)) press($(id), id === m);
+      text.hidden = m !== 'words';
+      $('rail-bar').hidden = m !== 'tokyo';
+      again();
+    }
+    for (const id of Object.keys(DISHES)) $(id).addEventListener('click', () => pick(id));
+    $('again').addEventListener('click', again);
+    text.addEventListener('input', () => { lay(); if (still) again(); });
+    $('rail').addEventListener('click', () => { real = !real; press($('rail'), real); $('rail').textContent = real ? 'hide the real railway' : 'show the real railway'; trace(); });
+    fullscreen($<HTMLButtonElement>('full'), box);
+
+    new ResizeObserver(() => { resize(); trace(); draw(); }).observe(box);
+    document.fonts.ready.then(trace);
+
+    // ---- on we go ---------------------------------------------------------------------
+    let owed = 0, told = 0;
+    loop(box, (now, dt) => {
+      if (!W) return;
+      if (!still) {
+        ema += (dt * 1000 - ema) * 0.05;
+        if (ema > 28) pace = Math.max(0.25, pace * 0.99); else if (ema < 19) pace = Math.min(1, pace * 1.01);
+        // it hurries at first, or nobody would wait for Tokyo to reach Mito
+        owed = Math.min(8, owed + dt * 60 * pace * (steps < 1500 ? 4 : 2));
+        while (owed >= 1) { step(); owed--; }
+        draw();
+      }
+      if (now - told > 300) {
+        told = now;
+        hud.textContent = `${count.toLocaleString('en-GB')} particles · ${steps.toLocaleString('en-GB')} steps · ${W}×${H}`;
+      }
+    });
+    if (location.hostname === 'localhost') Object.assign(window, { slime: { DISHES, sow, step, draw, pick, run: (n: number) => { while (n--) step(); draw(); gl!.finish(); }, get dish() { return dish; } } });
+  }
+</script>

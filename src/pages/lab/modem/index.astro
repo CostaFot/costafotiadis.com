@@ -1,0 +1,304 @@
+---
+// A 300 baud modem that works: text goes out as sound and is read back off the
+// sound (src/lib/modem/), through a wire with as much noise on it as you like,
+// or through the air into another computer's microphone.
+import Lab from '../../../layouts/Lab.astro';
+
+export const experiment = {
+  title: 'Modem',
+  description:
+    'Type something and it goes out as sound, 30 letters a second, and is read back off the sound. Open it on two devices and they can talk across the room with no network at all.',
+  date: '2026-12-23',
+};
+---
+
+<Lab {...experiment}>
+  <form class="lab-bar" id="form">
+    <input id="text" type="text" maxlength="160" value="NO CARRIER? never met her" aria-label="Message" autocomplete="off" />
+    <button type="submit" id="send">send</button>
+  </form>
+  <div class="lab-bar">
+    <button id="dial">dial up first</button>
+    <button id="clippy">send Clippy</button>
+    <button id="mic" aria-pressed="false">listen to the room</button>
+    <button id="stop" class="end">hang up</button>
+  </div>
+  <div class="lab-box" id="box">
+    <canvas id="scene" aria-label="A spectrogram of the sound: time across, pitch up."></canvas>
+    <div id="term" role="log" aria-label="What the modem hears" tabindex="0"><p class="dim">Nothing on the line. Press send.</p></div>
+  </div>
+  <div class="lab-bar" id="knobs">
+    <label>noise on the line <input id="noise" type="range" min="0" max="1" step="0.01" value="0.1" /></label>
+    <label>volume <input id="volume" type="range" min="0" max="1" step="0.01" value="0.35" /></label>
+  </div>
+  <p class="lab-hint">
+    The picture is the sound: time across, pitch up. This is <a href="https://en.wikipedia.org/wiki/Bell_103_modem">Bell 103</a>, from 1962: 2225 Hz for a one,
+    2025 for a zero. Turn the noise up and watch it lose letters. To cross a room, press <em>listen to the room</em> on one device and <em>send</em> on the other,
+    volume up. The microphone is only read here, on this page, and nothing is recorded.
+  </p>
+</Lab>
+
+<style>
+  form.lab-bar input { flex: 1 1 14rem; min-width: 0; font-family: var(--mono); }
+  .lab-box { display: grid; grid-template-rows: 1fr 11.5rem; background: #0b0a08; }
+  .lab-box > canvas { min-height: 0; }
+  #term {
+    overflow-y: auto; padding: 0.7rem 0.9rem; border-top: 1px solid #3a2c17; color: #ffb454;
+    font: 0.8125rem/1.55 var(--mono); overflow-wrap: anywhere; scrollbar-color: #5c4522 transparent;
+  }
+  #term :global(p) { margin: 0; }
+  #term :global(.dim) { color: #a98a58; }
+  #term :global(.good) { color: #9be37a; }
+  #term :global(.bad) { color: #ff8a73; }
+  #term :global(.said) { color: #ffe2b8; font-size: 1.05rem; white-space: pre-wrap; }
+  #term :global(.live::after) { content: "▮"; }
+  #knobs { margin: 0.6rem 0 0; gap: 0.4rem 1.4rem; }
+</style>
+
+<script>
+  import { Demodulator, bytesOf, modulate, type Heard } from '../../../lib/modem/fsk';
+  import { draw as sing, song, type Part } from '../../../lib/modem/song';
+  import { press } from '../../../lib/labkit/gl';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const canvas = $<HTMLCanvasElement>('scene'), term = $('term'), text = $<HTMLInputElement>('text');
+  const noise = $<HTMLInputElement>('noise'), volume = $<HTMLInputElement>('volume');
+  const c = canvas.getContext('2d', { alpha: false })!;
+
+  // ---- the terminal -----------------------------------------------------------------
+  const say = (words: string, kind = '') => {
+    const p = document.createElement('p');
+    p.textContent = words; p.className = kind;
+    term.append(p);
+    while (term.children.length > 80) term.firstElementChild!.remove();
+    term.scrollTop = term.scrollHeight;
+    return p;
+  };
+
+  // ---- the line: everything meets at `wire`, which the picture and the decoder read -----------
+  type Line = { ctx: AudioContext; wire: GainNode; out: GainNode; hiss: GainNode; ear: AnalyserNode };
+  let line: Line | undefined;
+  let picking: Promise<Line> | undefined;
+  let playing: AudioBufferSourceNode[] = [];
+  let room: { stream: MediaStream; node: MediaStreamAudioSourceNode } | undefined;
+  let busyUntil = 0; // on the audio clock
+
+  const TAP = `registerProcessor('tap', class extends AudioWorkletProcessor {
+    constructor() { super(); this.b = new Float32Array(1024); this.n = 0; }
+    process([i]) { const x = i[0]; if (x) { this.b.set(x, this.n); this.n += x.length; if (this.n >= 1024) { this.port.postMessage(this.b.slice()); this.n = 0; } } return true; }
+  });`;
+  // up to 10 dB more noise than signal, by which point nothing gets through; the speaker is spared the most of it
+  const hissOf = () => (+noise.value) ** 2 * 3.2;
+  const loud = () => +volume.value / (1 + (room ? 0 : hissOf() * 1.4));
+
+  function pickUp() {
+    picking ??= (async () => {
+      const ctx = new AudioContext();
+      const url = URL.createObjectURL(new Blob([TAP], { type: 'text/javascript' }));
+      await ctx.audioWorklet.addModule(url);
+      URL.revokeObjectURL(url);
+      const wire = ctx.createGain(), out = ctx.createGain(), hiss = ctx.createGain(), ear = ctx.createAnalyser();
+      ear.fftSize = 2048; ear.smoothingTimeConstant = 0; ear.minDecibels = -88; ear.maxDecibels = -22;
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random()) * 0.35;
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.start();
+      hiss.gain.value = hissOf(); src.connect(hiss).connect(wire);
+      out.gain.value = loud();
+      wire.connect(ear); wire.connect(out); out.connect(ctx.destination);
+      const tap = new AudioWorkletNode(ctx, 'tap', { numberOfOutputs: 0, channelCount: 1, channelCountMode: 'explicit' });
+      const modem = new Demodulator(ctx.sampleRate, heard);
+      tap.port.onmessage = (e) => modem.push(e.data);
+      wire.connect(tap);
+      return (line = { ctx, wire, out, hiss, ear });
+    })();
+    return picking.then(async (l) => { if (l.ctx.state !== 'running') await l.ctx.resume(); start(); return l; });
+  }
+
+  // ---- what comes back ------------------------------------------------------------------
+  let found = 0; // messages it has caught the start of
+  let row: HTMLElement | undefined, raw: number[] = [];
+  function heard(h: Heard) {
+    if (h.kind === 'carrier') { if (!h.on) row = undefined; }
+    else if (h.kind === 'start') { raw = []; found++; say('CARRIER 300', 'dim'); row = say('', 'said live'); }
+    else if (h.kind === 'byte' && row) {
+      raw.push(h.value);
+      row.textContent = new TextDecoder().decode(new Uint8Array(raw), { stream: true }).replace(/[\x00-\x1f\x7f]/g, '·');
+      term.scrollTop = term.scrollHeight;
+    } else if (h.kind === 'end') {
+      row?.classList.remove('live');
+      row = undefined;
+      if (h.ok) say(`${raw.length} bytes, checksum good`, 'good');
+      else say(h.lost ? 'NO CARRIER' : 'checksum bad, some of that is wrong', 'bad');
+    }
+  }
+
+  // ---- what goes out ------------------------------------------------------------------------
+  type Mark = { at: number; name: string };
+  let marks: Mark[] = [];
+  let timers: number[] = [];
+  async function play(make: (rate: number) => Float32Array, name: string, first?: { wait: number }) {
+    const l = await pickUp();
+    const data = make(l.ctx.sampleRate);
+    const b = l.ctx.createBuffer(1, data.length, l.ctx.sampleRate);
+    b.copyToChannel(data as Float32Array<ArrayBuffer>, 0);
+    const s = l.ctx.createBufferSource();
+    s.buffer = b;
+    // while the microphone is on, the speaker is one end and the microphone the other
+    s.connect(room ? l.out : l.wire);
+    const at = Math.max(l.ctx.currentTime + 0.05, busyUntil) + (first?.wait ?? 0);
+    s.start(at);
+    busyUntil = at + b.duration + 0.15;
+    playing.push(s);
+    s.onended = () => { playing = playing.filter((p) => p !== s); };
+    if (name) marks.push({ at, name });
+    return at;
+  }
+  const message = async () => {
+    const words = text.value.trim();
+    if (!words) { text.focus(); return; }
+    const n = bytesOf(words).length;
+    const before = found;
+    await play((rate) => modulate(words, rate), `${n} bytes, 300 baud`);
+    if (!room) timers.push(window.setTimeout(() => { if (found === before) say('NO CARRIER. All that came through was hiss.', 'bad'); }, (busyUntil - line!.ctx.currentTime + 0.3) * 1000));
+  };
+  function hangUp() {
+    for (const s of playing) { s.onended = null; s.stop(); }
+    playing = []; busyUntil = 0; marks = marks.filter((m) => m.at < (line?.ctx.currentTime ?? 0));
+    timers.forEach(clearTimeout); timers = [];
+  }
+
+  const trouble = (e: unknown) => { console.error(e); say('No sound in this browser, so no modem.', 'bad'); };
+  $('form').addEventListener('submit', (e) => { e.preventDefault(); message().catch(trouble); });
+  $('dial').addEventListener('click', async () => {
+    try {
+      hangUp();
+      let parts: Part[] = [];
+      const at = await play((rate) => { const s = song(rate); parts = s.parts; return s.data; }, '');
+      const now = line!.ctx.currentTime;
+      for (const p of parts) {
+        marks.push({ at: at + p.at, name: p.name });
+        timers.push(window.setTimeout(() => say(`${p.name}${p.name.endsWith('?') ? '' : ':'} ${p.why}`, 'dim'), (at - now + p.at) * 1000));
+      }
+      timers.push(window.setTimeout(() => say('CONNECT. They agreed on 33,600. Yours goes at 300, so you can see it.'), (busyUntil - now - 0.1) * 1000));
+      await message();
+    } catch (e) { trouble(e); }
+  });
+  $('clippy').addEventListener('click', async () => {
+    try {
+      const img = new Image();
+      img.src = '/lab/clippy/rest.png';
+      await img.decode();
+      const k = document.createElement('canvas');
+      k.width = img.width; k.height = img.height;
+      const x = k.getContext('2d')!;
+      x.drawImage(img, 0, 0);
+      const px = x.getImageData(0, 0, k.width, k.height);
+      const secs = Math.min(8, Math.max(3.5, ((canvas.clientHeight * (3300 / TOP) * img.width) / img.height) / SPEED));
+      await play((rate) => sing(px, secs, rate), 'Clippy');
+      say('It looks like you\'re trying to listen to a picture.', 'dim');
+    } catch (e) { trouble(e); }
+  });
+  $('stop').addEventListener('click', () => { hangUp(); if (room) listen(); });
+
+  async function listen() {
+    const button = $('mic');
+    if (room) {
+      room.stream.getTracks().forEach((t) => t.stop()); room.node.disconnect(); room = undefined;
+      line!.wire.connect(line!.out); line!.hiss.gain.value = hissOf(); line!.out.gain.value = loud();
+      press(button, false); button.textContent = 'listen to the room'; noise.disabled = false;
+      say('Microphone off, back on the wire.', 'dim');
+      return;
+    }
+    try {
+      const l = await pickUp();
+      // the browser's own clean-up takes a modem for noise, so it is asked not to
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      hangUp();
+      const node = l.ctx.createMediaStreamSource(stream);
+      l.wire.disconnect(l.out); l.hiss.gain.value = 0;
+      node.connect(l.wire);
+      room = { stream, node };
+      l.out.gain.value = loud();
+      press(button, true); button.textContent = 'stop listening'; noise.disabled = true;
+      say('Listening. Press send on the other one.', 'dim');
+    } catch (e) {
+      say((e as Error).name === 'NotAllowedError' ? 'No microphone, no listening. Sending still works.' : 'Could not get at a microphone.', 'bad');
+    }
+  }
+  $('mic').addEventListener('click', listen);
+  noise.addEventListener('input', () => { if (line && !room) { line.hiss.gain.setTargetAtTime(hissOf(), line.ctx.currentTime, 0.03); line.out.gain.setTargetAtTime(loud(), line.ctx.currentTime, 0.03); } });
+  volume.addEventListener('input', () => { line?.out.gain.setTargetAtTime(loud(), line.ctx.currentTime, 0.03); });
+
+  // ---- the picture: a new column every so often, the rest moves along --------------------------------
+  const TOP = 4000; // Hz at the top
+  const SPEED = 64; // CSS pixels a second
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const HEAT = (() => {
+    const k = document.createElement('canvas'); k.width = 256; k.height = 1;
+    const x = k.getContext('2d')!, g = x.createLinearGradient(0, 0, 256, 0);
+    for (const [at, col] of [[0, '#0b0a08'], [0.28, '#2a1506'], [0.52, '#a84a00'], [0.74, '#ff8f1f'], [0.9, '#ffd98a'], [1, '#fffdf2']] as const) g.addColorStop(at, col);
+    x.fillStyle = g; x.fillRect(0, 0, 256, 1);
+    return x.getImageData(0, 0, 256, 1).data;
+  })();
+  const tape = document.createElement('canvas');
+  const t = tape.getContext('2d', { alpha: false })!;
+  let running = false, seen = true, last = 0, owed = 0;
+  function resize() {
+    const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+    if (!w || !h || (w === canvas.width && h === canvas.height)) return;
+    canvas.width = tape.width = w; canvas.height = tape.height = h;
+    t.fillStyle = '#0b0a08'; t.fillRect(0, 0, w, h);
+    show(0);
+  }
+  function show(now: number) {
+    const { width: w, height: h } = canvas;
+    c.drawImage(tape, 0, 0);
+    c.font = `${11 * dpr}px "JetBrains Mono Variable", monospace`;
+    c.textBaseline = 'middle'; c.textAlign = 'left';
+    for (const f of [1000, 2000, 3000]) {
+      const y = h * (1 - f / TOP);
+      c.fillStyle = 'rgba(255,180,84,.13)'; c.fillRect(0, y, w, 1);
+      c.fillStyle = '#a98a58'; c.fillText(`${f / 1000} kHz`, 6 * dpr, y - 8 * dpr);
+    }
+    // names of the parts, on three lines so that neighbours do not run into each other
+    marks = marks.filter((m) => now - m.at < 40);
+    c.textBaseline = 'top';
+    marks.forEach((m, i) => {
+      const x = w - (now - m.at) * SPEED * dpr;
+      if (x > w) return;
+      const y = (8 + (i % 3) * 17) * dpr;
+      c.fillStyle = 'rgba(255,226,184,.5)'; c.fillRect(x, 0, 1, h);
+      c.fillStyle = 'rgba(11,10,8,.78)'; c.fillRect(x + 1, y - 2 * dpr, c.measureText(m.name).width + 10 * dpr, 16 * dpr);
+      c.fillStyle = '#ffe2b8'; c.fillText(m.name, x + 6 * dpr, y);
+    });
+  }
+  function start() { if (running) return; running = true; last = performance.now(); requestAnimationFrame(tick); }
+  let bins: Uint8Array<ArrayBuffer>;
+  function tick(now: number) {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.25, (now - last) / 1000);
+    last = now;
+    if (!line || !seen || line.ctx.state !== 'running') return;
+    const { ear, ctx } = line, { width: w, height: h } = tape;
+    owed += dt * SPEED * dpr;
+    const cols = Math.floor(owed);
+    if (cols > 0) {
+      owed -= cols;
+      bins ??= new Uint8Array(ear.frequencyBinCount);
+      ear.getByteFrequencyData(bins);
+      t.drawImage(tape, -cols, 0);
+      const px = t.createImageData(cols, h);
+      const per = (TOP / (ctx.sampleRate / ear.fftSize)) / h;
+      for (let y = 0; y < h; y++) {
+        const at = (h - 1 - y) * per, k = at | 0, v = Math.round(bins[k] * (1 - at + k) + bins[k + 1] * (at - k)) * 4;
+        for (let x = 0; x < cols; x++) { const o = (y * cols + x) * 4; px.data[o] = HEAT[v]; px.data[o + 1] = HEAT[v + 1]; px.data[o + 2] = HEAT[v + 2]; px.data[o + 3] = 255; }
+      }
+      t.putImageData(px, w - cols, 0);
+    }
+    // what is drawn at the edge is what the window's middle heard, half a window ago
+    show(ctx.currentTime - ear.fftSize / 2 / ctx.sampleRate);
+  }
+  new ResizeObserver(resize).observe(canvas);
+  new IntersectionObserver((es) => { seen = es[0].isIntersecting; }).observe(canvas);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !room) hangUp(); });
+</script>

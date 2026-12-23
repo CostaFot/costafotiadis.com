@@ -1,0 +1,262 @@
+---
+// Android Studio's Layout Inspector, pointed at this site: a page is loaded in a
+// hidden frame as wide as a phone (no scripts, so it counts as nobody's visit),
+// read into a tree (src/lib/inspector/tree.ts), and every piece of it stood up
+// as a layer of its own. Pick one and kotlin.ts writes the Compose for it.
+import Lab from '../../../layouts/Lab.astro';
+
+export const experiment = {
+  title: 'Layout Inspector',
+  description: 'This website in Android Studio\'s Layout Inspector. Pull it apart, pick a piece, and get the Compose for it.',
+  date: '2026-12-23',
+};
+const PAGES = [
+  ['/', 'Homepage'],
+  ['/going-edge-to-edge-with-compose-without-losing-it/', 'A post'],
+  ['/things/', 'Things'],
+  ['/guestbook/', 'Guestbook'],
+  ['/lab/', 'Lab'],
+  ['/me/', 'Me'],
+];
+---
+
+<Lab {...experiment}>
+  <div class="lab-bar">
+    <select id="page" aria-label="Page to inspect">{PAGES.map(([href, name]) => <option value={href}>{name}</option>)}</select>
+    <label>spread <input id="gap" type="range" min="0" max="130" value="62" /></label>
+    <button id="bounds" aria-pressed="false">layout bounds</button>
+    <button id="flat" class="end">lay it flat</button>
+  </div>
+  <div class="lab-box" id="box" aria-label="The page as layers. Drag to turn it, scroll to zoom, click a layer to select it.">
+    <div id="world"></div>
+    <p id="tag" hidden></p>
+  </div>
+  <div class="panes">
+    <div class="pane">
+      <p class="cap"><span>Component tree</span><span>recompositions</span></p>
+      <div id="tree" role="listbox" aria-label="Component tree"></div>
+    </div>
+    <div class="pane">
+      <p class="cap"><span id="who">Compose</span><button id="copy">copy</button></p>
+      <pre id="code" tabindex="0"></pre>
+    </div>
+  </div>
+  <p class="lab-hint">
+    Drag to turn it, scroll or pinch to zoom, click a layer. Hovering one recomposes it, which is on you.
+    The numbers are read off the page as your browser laid it out at 412 dp. The Kotlin has never met a compiler.
+  </p>
+  <div class="off"><iframe id="frame" sandbox="allow-same-origin" tabindex="-1" aria-hidden="true" title="The page being inspected"></iframe></div>
+</Lab>
+
+<style>
+  .off { position: absolute; width: 0; height: 0; overflow: hidden; }
+  iframe { width: 412px; height: 915px; border: 0; visibility: hidden; }
+  .lab-box { background: radial-gradient(circle at 50% 40%, var(--soft), var(--bg)); perspective: 1600px; touch-action: none; cursor: grab; user-select: none; }
+  .lab-box:active { cursor: grabbing; }
+  #world { position: absolute; left: 50%; top: 50%; width: 412px; height: 915px; margin: -457.5px 0 0 -206px; transform-style: preserve-3d; }
+  #world :global(.layer) { position: absolute; box-sizing: border-box; background-clip: padding-box; transform: translateZ(calc(var(--z) * var(--gap, 0px))); outline: 1px solid color-mix(in srgb, var(--li-line) 45%, transparent); outline-offset: -1px; }
+  #world :global(.layer span) { position: absolute; white-space: pre; pointer-events: none; }
+  #world :global(.layer img), #world :global(.layer svg) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+  #world :global(.layer.root) { outline-color: var(--border); box-shadow: 0 30px 80px rgba(0, 0, 0, .35); border-radius: 26px; }
+  #world :global(.layer.over) { outline: 2px solid var(--li-line); }
+  #world :global(.layer.on) { outline: 3px solid var(--li-line); background-image: linear-gradient(color-mix(in srgb, var(--li-line) 22%, transparent) 0 0); }
+  #world.bare :global(.layer:not(.over, .on)) { outline-color: transparent; }
+  /* what Developer options draws: clip bounds in blue corners, the edge in red */
+  #world.bounds :global(.layer:not(.root)) {
+    outline: 1px solid #ff2d55;
+    --c: #2f6bff; background-image:
+      linear-gradient(var(--c) 0 0), linear-gradient(var(--c) 0 0), linear-gradient(var(--c) 0 0), linear-gradient(var(--c) 0 0),
+      linear-gradient(var(--c) 0 0), linear-gradient(var(--c) 0 0), linear-gradient(var(--c) 0 0), linear-gradient(var(--c) 0 0);
+    background-repeat: no-repeat; background-origin: border-box; background-clip: border-box;
+    background-size: 8px 2px, 2px 8px, 8px 2px, 2px 8px, 8px 2px, 2px 8px, 8px 2px, 2px 8px;
+    background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+  }
+  .lab-box, .panes { --li-line: #2f7bf6; }
+  #tag { position: absolute; left: 0.75rem; bottom: 0.75rem; margin: 0; padding: 0.2rem 0.55rem; border-radius: 4px; background: #1d5fd1; color: #fff; font: 0.75rem/1.6 var(--mono); pointer-events: none; }
+  .panes { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0.6rem; margin-top: 0.6rem; }
+  .pane { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: grid; grid-template-rows: auto 19rem; }
+  .cap { display: flex; justify-content: space-between; align-items: center; min-height: 2.1rem; margin: 0; padding: 0.3rem 0.7rem; border-bottom: 1px solid var(--border); background: var(--soft); color: var(--muted); font: 0.75rem/1.5 var(--mono); }
+  .cap button { font: inherit; padding: 0.05rem 0.5rem; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--fg); cursor: pointer; }
+  #tree { overflow: auto; padding: 0.35rem 0; font: 0.75rem/1.5 var(--mono); }
+  #tree :global(button) { display: flex; gap: 0.5rem; width: 100%; padding: 0.08rem 0.7rem 0.08rem calc(0.7rem + var(--in) * 0.6rem); border: 0; background: none; color: var(--fg); text-align: left; font: inherit; cursor: pointer; white-space: nowrap; }
+  #tree :global(button i) { overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-style: normal; flex: 1 1 0; min-width: 0; }
+  #tree :global(button b) { font-weight: 400; color: var(--muted); }
+  #tree :global(button:hover) { background: var(--soft); }
+  #tree :global(button[aria-selected="true"]) { background: #1d5fd1; color: #fff; }
+  #tree :global(button[aria-selected="true"] :is(i, b)) { color: #fff; }
+  pre { margin: 0; padding: 0.7rem 0.9rem; overflow: auto; background: var(--code-bg); color: var(--code-fg); font: 0.75rem/1.6 var(--mono); border: 0; border-radius: 0; }
+  pre :global(.c) { color: #8b9fb0; } pre :global(.s) { color: #ecc48d; } pre :global(.n) { color: #f78c6c; } pre :global(.t) { color: #82aaff; } pre :global(.p) { color: #7fdbca; } pre :global(.f) { color: #c792ea; }
+  @media (max-width: 40rem) { .panes { grid-template-columns: minmax(0, 1fr); } .pane { grid-template-rows: auto 15rem; } }
+</style>
+
+<script>
+  import { coloured, kotlin } from '../../../lib/inspector/kotlin';
+  import { flat, paints, read, seen, type Node } from '../../../lib/inspector/tree';
+  import { press } from '../../../lib/labkit/gl';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const [box, world, tree, code, tag] = ['box', 'world', 'tree', 'code', 'tag'].map((i) => $(i));
+  const frame = $<HTMLIFrameElement>('frame'), page = $<HTMLSelectElement>('page'), gap = $<HTMLInputElement>('gap');
+  const [W, H] = [412, 915];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let nodes: Node[] = [];
+  let layers = new Map<number, HTMLElement>(), rows = new Map<number, HTMLElement>(), counts = new Map<number, number>();
+  let on = -1, over = -1;
+
+  // ---- the camera: it glides to where it is told ------------------------------------------
+  const AWAY = { rx: -12, ry: 42, gap: 62, zoom: 1 };
+  const FLAT = { rx: 0, ry: 0, gap: 0, zoom: 1 };
+  const at = { ...FLAT }, to = { ...FLAT };
+  let fit = 0.6, deep = 10, moving = false;
+  const put = () => {
+    world.style.setProperty('--gap', `${at.gap}px`);
+    // turned about the middle of the pile, so it does not swing off to one side
+    world.style.transform = `scale3d(${fit * at.zoom}, ${fit * at.zoom}, ${fit * at.zoom}) rotateX(${at.rx}deg) rotateY(${at.ry}deg) translateZ(${(-deep * at.gap) / 2}px)`;
+  };
+  function glide() {
+    if (moving) return;
+    moving = true;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const k = still ? 1 : 1 - Math.exp(-Math.min(0.05, (now - last) / 1000) * 7);
+      last = now;
+      let off = 0;
+      for (const p of ['rx', 'ry', 'gap', 'zoom'] as const) { at[p] += (to[p] - at[p]) * k; off += Math.abs(to[p] - at[p]) * (p === 'zoom' ? 100 : 1); }
+      if (off < 0.05) { Object.assign(at, to); moving = false; } else requestAnimationFrame(tick);
+      put();
+    };
+    requestAnimationFrame(tick);
+  }
+  const go = (p: Partial<typeof to>) => { Object.assign(to, p); $('flat').textContent = to.gap < 1 && Math.abs(to.ry) < 1 && Math.abs(to.rx) < 1 ? 'pull it apart' : 'lay it flat'; glide(); };
+  new ResizeObserver(() => { fit = Math.min((box.clientHeight * 0.86) / H, (box.clientWidth * 0.8) / W); put(); }).observe(box);
+
+  // ---- layers and rows ------------------------------------------------------------------------
+  function layer(n: Node) {
+    const d = document.createElement('div'), { cs } = n;
+    d.className = n.parent ? 'layer' : 'layer root';
+    d.dataset.id = String(n.id);
+    d.style.cssText = `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${Math.min(n.h, H - n.y)}px;--z:${n.depth}`;
+    if (!n.parent) d.style.background = cs.backgroundColor;
+    else if (n.el !== n.parent.el && paints(cs) && n.name !== 'AsyncImage') {
+      if (seen(cs.backgroundColor)) d.style.backgroundColor = cs.backgroundColor;
+      if (cs.backgroundImage !== 'none') d.style.background = cs.background;
+      for (const s of ['Top', 'Right', 'Bottom', 'Left'] as const) d.style[`border${s}`] = `${cs[`border${s}Width`]} ${cs[`border${s}Style`]} ${cs[`border${s}Color`]}`;
+    }
+    if (n.parent && n.el !== n.parent.el) d.style.borderRadius = cs.borderRadius;
+    if (n.picture?.src) { const i = new Image(); i.src = n.picture.src; i.alt = ''; i.draggable = false; i.style.cssText = `object-fit:${cs.objectFit};object-position:${cs.objectPosition};border-radius:${cs.borderRadius}`; d.append(i); }
+    if (n.drawing) { d.innerHTML = n.drawing; d.style.color = cs.color; }
+    const [bx, by] = n.parent && n.el !== n.parent.el ? [parseFloat(cs.borderLeftWidth) || 0, parseFloat(cs.borderTopWidth) || 0] : [0, 0];
+    for (const w of n.words) { const s = document.createElement('span'); s.textContent = w.text; s.style.cssText = `${w.css};left:${w.x - n.x - bx}px;top:${w.y - n.y - by}px`; d.append(s); }
+    return d;
+  }
+  function row(n: Node) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.id = String(n.id); b.setAttribute('role', 'option'); b.setAttribute('aria-selected', 'false');
+    b.style.setProperty('--in', String(Math.min(n.depth, 12)));
+    const i = document.createElement('i'), c = document.createElement('b');
+    i.textContent = n.text ? `"${n.text}"` : n.picture?.alt ?? '';
+    b.append(n.name, i, c);
+    return b;
+  }
+  function pick(id: number, scroll = true) {
+    layers.get(on)?.classList.remove('on'); rows.get(on)?.setAttribute('aria-selected', 'false');
+    on = id;
+    const n = nodes[id];
+    if (!n) return;
+    layers.get(id)!.classList.add('on');
+    const r = rows.get(id)!;
+    r.setAttribute('aria-selected', 'true');
+    // only the list scrolls, never the page
+    if (scroll) tree.scrollTop = r.offsetTop - tree.offsetTop - tree.clientHeight / 2;
+    code.replaceChildren(coloured(kotlin(n)));
+    code.scrollTop = 0;
+    $('who').textContent = `${n.name}, ${Math.round(n.w)} × ${Math.round(n.h)} dp`;
+  }
+  function hover(id: number) {
+    if (id === over) return;
+    layers.get(over)?.classList.remove('over');
+    over = id;
+    const n = nodes[id];
+    tag.hidden = !n;
+    if (!n) return;
+    const l = layers.get(id)!;
+    l.classList.add('over');
+    const c = (counts.get(id) ?? 0) + 1;
+    counts.set(id, c);
+    rows.get(id)!.lastElementChild!.textContent = String(c);
+    tag.textContent = `${n.name}  ${Math.round(n.w)} × ${Math.round(n.h)} dp`;
+    // the blue flash of something recomposing
+    if (!still) l.animate([{ boxShadow: 'inset 0 0 0 999px rgba(47,123,246,.45)' }, { boxShadow: 'inset 0 0 0 999px rgba(47,123,246,0)' }], { duration: 500, easing: 'ease-out' });
+  }
+
+  // ---- reading a page ------------------------------------------------------------------------------
+  const dark = () => getComputedStyle(document.documentElement).colorScheme.includes('dark');
+  function build() {
+    const doc = frame.contentDocument;
+    if (!doc?.body || !doc.querySelector('.wrap')) return;
+    doc.documentElement.dataset.theme = dark() ? 'dark' : 'light';
+    delete doc.documentElement.dataset.skin;
+    doc.documentElement.style.overflow = 'hidden';
+    nodes = [];
+    for (const n of flat(read(doc, W, H))) { n.id = nodes.length; nodes.push(n); }
+    deep = Math.max(...nodes.map((n) => n.depth));
+    layers = new Map(nodes.map((n) => [n.id, layer(n)]));
+    rows = new Map(nodes.map((n) => [n.id, row(n)]));
+    counts = new Map(); on = over = -1; tag.hidden = true;
+    world.replaceChildren(...layers.values());
+    tree.replaceChildren(...rows.values());
+    // something with a bit of everything in it, to start with
+    const first = nodes.find((n) => n.el.tagName === 'LI' && n.kids.length > 1 && n.y > 200) ?? nodes.find((n) => n.name === 'Row') ?? nodes[0];
+    pick(first.id);
+  }
+  frame.addEventListener('load', async () => {
+    const doc = frame.contentDocument;
+    if (!doc?.querySelector('.wrap')) return;
+    await Promise.race([doc.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
+    build();
+    Object.assign(at, FLAT); put();
+    setTimeout(() => go({ ...AWAY, gap: +gap.value || AWAY.gap }), still ? 0 : 650);
+  });
+  const open = () => { frame.src = page.value; };
+  page.addEventListener('change', open);
+  open();
+  new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-skin'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', build);
+
+  // ---- hands ------------------------------------------------------------------------------------------
+  const idOf = (t: EventTarget | null) => { const e = (t as HTMLElement)?.closest?.<HTMLElement>('[data-id]'); return e ? Number(e.dataset.id) : -1; };
+  const fingers = new Map<number, [number, number]>();
+  let moved = 0, span = 0, pressed = -1;
+  const apart = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+  box.addEventListener('pointerdown', (e) => { pressed = idOf(e.target); fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) moved = 0; else span = apart(); box.setPointerCapture(e.pointerId); });
+  box.addEventListener('pointermove', (e) => {
+    const was = fingers.get(e.pointerId);
+    if (!was) { hover(idOf(e.target)); return; }
+    const [dx, dy] = [e.clientX - was[0], e.clientY - was[1]];
+    moved += Math.abs(dx) + Math.abs(dy);
+    fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (fingers.size > 1) { const now = apart(); if (span) go({ zoom: Math.min(5, Math.max(0.5, (to.zoom * now) / span)) }); span = now; moved = 99; }
+    else if (moved > 5) go({ ry: Math.max(-80, Math.min(80, to.ry + dx * 0.35)), rx: Math.max(-80, Math.min(80, to.rx - dy * 0.3)) });
+  });
+  box.addEventListener('pointerup', (e) => { if (moved <= 5 && pressed >= 0) { hover(pressed); pick(pressed); } fingers.delete(e.pointerId); span = 0; });
+  box.addEventListener('pointercancel', (e) => { fingers.delete(e.pointerId); span = 0; });
+  box.addEventListener('pointerleave', () => hover(-1));
+  box.addEventListener('wheel', (e) => { e.preventDefault(); go({ zoom: Math.min(5, Math.max(0.5, to.zoom * Math.exp(-e.deltaY * 0.0012))) }); }, { passive: false });
+  tree.addEventListener('click', (e) => { const i = idOf(e.target); if (i >= 0) pick(i, false); });
+  tree.addEventListener('pointerover', (e) => hover(idOf(e.target)));
+  tree.addEventListener('pointerleave', () => hover(-1));
+  tree.addEventListener('keydown', (e) => {
+    const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (!step || !nodes[on + step]) return;
+    e.preventDefault(); pick(on + step); rows.get(on)!.focus({ preventScroll: true });
+  });
+  gap.addEventListener('input', () => go({ gap: +gap.value }));
+  $('bounds').addEventListener('click', () => press($('bounds'), world.classList.toggle('bounds')));
+  $('flat').addEventListener('click', () => go(to.gap < 1 ? { ...AWAY, gap: +gap.value || AWAY.gap } : FLAT));
+  $('copy').addEventListener('click', async () => {
+    const b = $('copy');
+    try { await navigator.clipboard.writeText(code.textContent!); b.textContent = 'copied'; } catch { b.textContent = 'no luck'; }
+    setTimeout(() => { b.textContent = 'copy'; }, 1500);
+  });
+</script>
