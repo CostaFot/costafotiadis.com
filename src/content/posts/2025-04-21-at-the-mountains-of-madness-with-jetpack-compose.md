@@ -15,7 +15,7 @@ For the uninitiated, the pull-to-refresh component allows users to drag downward
 
 Kind of like this:
 
-![](../../images/2026/03/1-x5qnyzzatqfkzvvjv4nphw.gif)
+![Screen recording of Google Images in Chrome being pulled down. The refresh indicator spins, the page reloads and the indicator goes away.](../../images/2026/03/1-x5qnyzzatqfkzvvjv4nphw.gif)
 
 #### Enhance
 
@@ -71,7 +71,7 @@ This is innocent enough, right?
 
 When I tried it out, to my surprise, the pull-to-refresh indicator was getting **completely stuck**. It would not leave the screen!
 
-![](../../images/2026/03/1-2fxeiyf3vtekaqxtqiqu9a.gif)
+![Screen recording of an app being pulled to refresh. After the finger lifts, the refresh indicator stays stuck on the screen.](../../images/2026/03/1-2fxeiyf3vtekaqxtqiqu9a.gif)
 
 One would expect it to spin a bit, then hide. Or just hide immediately.
 
@@ -79,7 +79,7 @@ But getting stuck was not in the cards.
 
 #### Wait, why is the frame rate indicator turned on?
 
-![](../../images/2026/03/1-3kkeckr2ss6scj2k81r3ta.png)
+![Corner of an Android screen with a green 60 under the clock, the refresh rate indicator](../../images/2026/03/1-3kkeckr2ss6scj2k81r3ta.png)
 
 This will hopefully be apparent by the end of this post.
 
@@ -91,7 +91,7 @@ My first thought was that this is a bug on the [`PullToRefreshBox`](https://deve
 
 Just to check, I put a breakpoint on the debugger and tried again.
 
-![](../../images/2026/03/1-o3oay8z4ec-rwtagjdtlrg.png)
+![Kotlin code in Android Studio with a breakpoint on PullToRefreshBox, which gets isRefreshing from the ViewModel's state and calls viewModel.onRefresh()](../../images/2026/03/1-o3oay8z4ec-rwtagjdtlrg.png)
 
 This breakpoint was never being hit when I was initiating the pull-to-refresh action. `isRefreshing` was never `true`! 😵
 
@@ -130,13 +130,13 @@ fun onRefresh() {
 
 The indicator now animates correctly, then disappears after 2000_ms_.
 
-![](../../images/2026/03/1-iwrmwgwhsbyyvcqo-bfztg.gif)
+![Screen recording of an app being pulled to refresh. The indicator spins for a moment and then goes away.](../../images/2026/03/1-iwrmwgwhsbyyvcqo-bfztg.gif)
 
 #### But why does it work now?
 
 On a 60 Hz refresh rate phone, the screen refreshes 60 times per second.
 
-![](../../images/2026/03/1-tcbc2c37znjcb5bfrcuzig.gif)
+![The "Show refresh rate" switch in Android developer options being turned on](../../images/2026/03/1-tcbc2c37znjcb5bfrcuzig.gif)
 
 *the refresh rate indicator can be turned on in developer options*
 
@@ -166,7 +166,7 @@ fun onRefresh() {
 
 The crux of the issue is that [`PullToRefreshBox`](https://developer.android.com/reference/kotlin/androidx/compose/material3/pulltorefresh/package-summary#PullToRefreshBox%28kotlin.Boolean,kotlin.Function0,androidx.compose.ui.Modifier,androidx.compose.material3.pulltorefresh.PullToRefreshState,androidx.compose.ui.Alignment,kotlin.Function1,kotlin.Function1%29) animates and hides the indicator properly **only** when toggling `isRefreshing` in a serial manner — first to `true` then to `false`.
 
-![](../../images/2025/04/1-4aNqtsMt1MNmdjQIBdS7Fw.jpeg)
+![Pepe the Frog holding a pencil next to a to-do list: open Android Studio (ticked), break prod (ticked), be cozy](../../images/2025/04/1-4aNqtsMt1MNmdjQIBdS7Fw.jpeg)
 
 #### Update
 

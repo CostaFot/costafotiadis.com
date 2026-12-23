@@ -23,7 +23,7 @@ You can find it here:
 
 You can check out the official docs ([https://github.com/bumptech/glide](https://github.com/bumptech/glide)) if you are an inquisitive soul but we both know why you are here.
 
-![](../../images/2019/02/1-4HwkwMymLywf65FyrvgJdw.jpeg)
+![Two buttons meme. A sweating man has to choose between a button labelled "blindly copy paste" and one labelled "read docs".](../../images/2019/02/1-4HwkwMymLywf65FyrvgJdw.jpeg)
 
 ### What you will need
 
@@ -233,7 +233,7 @@ That’s it for now.
 
 Later.
 
-![](../../images/2019/02/1-pYeUkI6E9QBCUKsRw0Stew.jpeg)
+![A farmer in dungarees standing in a field, captioned "It ain't much, but it's honest work"](../../images/2019/02/1-pYeUkI6E9QBCUKsRw0Stew.jpeg)
 
 ---
 

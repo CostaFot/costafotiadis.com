@@ -42,11 +42,11 @@ class Test {
 
 Run the lint check in Android Studio:
 
-![](../../images/2023/04/1-nH5v18_s6RM3bAQRY6nQ6g.png)
+![The Gradle tool window in Android Studio with the lint task circled, under app, Tasks, verification](../../images/2023/04/1-nH5v18_s6RM3bAQRY6nQ6g.png)
 
 Voila!
 
-![](../../images/2023/04/1-JoIXpT9kHglyml5758o96A.png)
+![Android Studio highlighting the string "lint" in a Kotlin class, with the custom lint message "This code mentions lint: Congratulations"](../../images/2023/04/1-JoIXpT9kHglyml5758o96A.png)
 
 #### Editing rules
 
@@ -81,7 +81,7 @@ C:\code\android-custom-lint-rules\library\build\intermediates\lint_publish_jar\g
 
 Let’s have a look what is this even and why would it complain:
 
-![](../../images/2023/04/1-KNUfxnaBmcmpLd_EOxqQDA.png)
+![Project tree of the library module's build folder, with lint.jar selected under intermediates/lint_publish_jar/global](../../images/2023/04/1-KNUfxnaBmcmpLd_EOxqQDA.png)
 
 #### ..okay?
 
@@ -102,7 +102,7 @@ Run `lint` again.
 
 `hello` is highlighted:
 
-![](../../images/2023/04/1-MPVwr-zakwRFLKjNF1B_TA.png)
+![Android Studio highlighting the string "hello" in a Kotlin class after the custom lint rule was changed to look for it](../../images/2023/04/1-MPVwr-zakwRFLKjNF1B_TA.png)
 
 ---
 

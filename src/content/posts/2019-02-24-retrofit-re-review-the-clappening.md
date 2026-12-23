@@ -162,7 +162,7 @@ dependencies {
 
 ### CatModel
 
-![](../../images/2019/02/1-jmHy9aGuUQUbJVgja3kVew.jpeg)
+![Expanding brain meme in four steps: spaghetti code, Model-View-Controller, Model-View-ViewModel, marking every post as duplicate on Stack Overflow](../../images/2019/02/1-jmHy9aGuUQUbJVgja3kVew.jpeg)
 
 Let’s just copy pasta the main bits from _MainActivity_ to a _ViewModel_ since we know the code works already as it is.
 
@@ -312,6 +312,6 @@ The _MainViewModel_ guy is responsible for the grunt work while the _MainActivit
 
 Stay tuned for the next part where we will **finally**(!) do something with this list and show these pussycats on the screen with a classic _RecycleView_ and _Glide (for image loading)._
 
-![](../../images/2019/02/1-PIPlJPP4M2jTfXmS5qKGaQ.jpeg)
+![A hand labelled "Me" about to slap a blue button labelled "Clap button"](../../images/2019/02/1-PIPlJPP4M2jTfXmS5qKGaQ.jpeg)
 
 *smash like and subscribe guys new memes every friday*

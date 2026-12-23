@@ -1,4 +1,4 @@
-// The live numbers on the /projects/ desktop: the extensions' installs in the
+// The live numbers on the /projects/ desktop (and in /stats.md): the extensions' installs in the
 // Extension stats window and the Graveyard's toll in its journal. Both are
 // fetched at build time; the installs are fetched again in the browser (the
 // stats CSVs are on raw.githubusercontent.com, which allows it), the
@@ -11,7 +11,8 @@ import apps from '../data/stats-apps.json';
 export const STATS_DATA = 'https://raw.githubusercontent.com/CostaFot/stats/refs/heads/data/data/';
 const GRAVEYARD = 'https://graveyard.costafotiadis.com/api/scores?limit=500';
 
-export interface Install { name: string; now: number; week: number }
+/** `now` is `gh` (GitHub and WinGet downloads) plus `store`, as of `date`, the newest row. */
+export interface Install { name: string; date: string; now: number; gh: number; store: number; week: number }
 export interface Toll { slaps: number; kills: number }
 /** One terminal line: runs of [text, colour class]. */
 export type Line = [string, string][];
@@ -28,18 +29,16 @@ export function installOf(name: string, csv: string): Install {
     return { date, gh: gh ? Number(gh) : null, store: store ? Number(store) : null };
   }).sort((a, b) => a.date.localeCompare(b.date));
   if (!rows.length) throw new Error(`${name}: no rows`);
-  const totalAt = (i: number) => {
-    const last = (key: 'gh' | 'store') => {
-      for (let j = i; j >= 0; j--) if (rows[j][key] != null) return rows[j][key]!;
-      return 0;
-    };
-    return last('gh') + last('store');
+  const last = (key: 'gh' | 'store', i: number) => {
+    for (let j = i; j >= 0; j--) if (rows[j][key] != null) return rows[j][key]!;
+    return 0;
   };
+  const totalAt = (i: number) => last('gh', i) + last('store', i);
   const end = rows.length - 1;
   const cutoff = new Date(Date.parse(rows[end].date) - 7 * 86400000).toISOString().slice(0, 10);
   let ref = 0;
   rows.forEach((r, i) => { if (r.date <= cutoff) ref = i; });
-  return { name, now: totalAt(end), week: totalAt(end) - totalAt(ref) };
+  return { name, date: rows[end].date, now: totalAt(end), gh: last('gh', end), store: last('store', end), week: totalAt(end) - totalAt(ref) };
 }
 
 export async function fetchInstalls(init: RequestInit = {}): Promise<Install[]> {

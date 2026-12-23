@@ -78,7 +78,7 @@ One could argue that LiveData serves little purpose with StateFlow in the pictur
 
 Back to the task at hand:
 
-![](../../images/2020/11/1-N2QR6kKPJ4wVNymZiIQQ8w.gif)
+![Screen recording of an Android app. Tapping "Get a todo" replaces "null" with "delectus aut autem", and the text is still there after the screen is rotated.](../../images/2020/11/1-N2QR6kKPJ4wVNymZiIQQ8w.gif)
 
 *delectus aut autem? 💭*
 
@@ -123,7 +123,7 @@ If the collection is not active at the time of publishing the value to the share
 
 What happens when 2 separate fragments are running a collection on the same SharedFlow variable?
 
-![](../../images/2020/11/1-X6FNqY6RnYQ0ACexcWfTcQ.gif)
+![Screen recording of an app with two fragments on one screen. Tapping "Get a todo" shows "delectus aut autem" in both, and the text is gone from both after the screen is rotated.](../../images/2020/11/1-X6FNqY6RnYQ0ACexcWfTcQ.gif)
 
 *`replay = 0`*
 
@@ -131,7 +131,7 @@ I never read the documentation before trying something (like any professional ke
 
 Old school bus connoisseurs will notice this looks like a Kotlin-y replacement for the classic [EventBus](https://github.com/greenrobot/EventBus)/[Otto](https://square.github.io/otto/) if you feel like you had enough of them.
 
-![](../../images/2020/11/1-ALW9naAEIjOhPyHh7_tTrw.jpeg)
+![Buff doge vs cheems meme. The muscular doge is labelled "EventBus" and the small crying one is labelled "flow".](../../images/2020/11/1-ALW9naAEIjOhPyHh7_tTrw.jpeg)
 
 *spending too much time on r/mAndroidDev does strange things to people*
 

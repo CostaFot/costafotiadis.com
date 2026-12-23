@@ -141,7 +141,7 @@ It works I guess? It’s also a “meh”. It’s very specific to this certain 
 
 ### Wait a second!
 
-![](../../images/2026/03/1-evp1ficxedyjssd8d208ha.png)
+![Anakin and Padmé meme. Anakin: "ViewModels are relics of a world before our lord and saviour Compose." Padmé: "Your solution depends purely on Compose, right? Right?"](../../images/2026/03/1-evp1ficxedyjssd8d208ha.png)
 
 *Meme made on [imgflip.com](https://imgflip.com/memetemplates)*
 
@@ -207,7 +207,7 @@ A few things to be aware of:
 
 ### Should someone actually do this?
 
-![](../../images/2026/03/1-rumtjlwrrz-m5297zxt-qa.png)
+![Simpsons meme. The class shouts "Say the line!", Bart sighs "It depends", and the class cheers.](../../images/2026/03/1-rumtjlwrrz-m5297zxt-qa.png)
 
 *Meme made on [imgflip.com](https://imgflip.com/memetemplates)*
 

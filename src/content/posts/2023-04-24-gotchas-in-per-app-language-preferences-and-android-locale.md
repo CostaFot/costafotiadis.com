@@ -33,7 +33,7 @@ defaultConfig {
 
 The resource folders should look something like this:
 
-![](../../images/2023/04/1-P35D2dXL-lF-T0cagGaxqA.png)
+![Android resource folder with four strings.xml files: default, en, en-rAU and it](../../images/2023/04/1-P35D2dXL-lF-T0cagGaxqA.png)
 
 ```xml
 <!-- res/values/strings.xml -->
@@ -63,7 +63,7 @@ The resource folders should look something like this:
 
 -   Android 11
 
-![](../../images/2023/04/1-TnASasf-P1GjyJw5Atvl8A.png)
+![Android language settings with only Español (España) added. Below, the app shows Locale.getDefault as es_ES and the resource configuration in use as default.](../../images/2023/04/1-TnASasf-P1GjyJw5Atvl8A.png)
 
 Default resource configuration is used. (es-ES is not supported)
 
@@ -75,7 +75,7 @@ Add an additional system language: `en-AU` .
 
 Since `en-AU` is supported, `Locale.getDefault()` will coincide with the current resource configuration.
 
-![](../../images/2023/04/1-O3qQXkCd5b1xTGrJTAxqiQ.png)
+![Android language settings with Español (España) first and English (Australia) second. Below, the app shows Locale.getDefault as en_AU and the resource configuration in use as en_rAU.](../../images/2023/04/1-O3qQXkCd5b1xTGrJTAxqiQ.png)
 
 #### Setting locale with per-app language preferences
 
@@ -94,7 +94,7 @@ Let’s stop and consider what should be expected:
 -   It should be used since it is a [fallback](https://developer.android.com/guide/topics/resources/multilingual-support#postN) for `it-IT` .
 -   Remember, we are on Android 11 (per-app languages are supported via system settings Android 13 onwards, not before).
 
-![](../../images/2023/04/1-D3Eh3zPpN1MgtuLvazkfiA.png)
+![The app shows Locale.getDefault as en_AU while the resource folder in use is it](../../images/2023/04/1-D3Eh3zPpN1MgtuLvazkfiA.png)
 
 #### What about Android 13+?
 
@@ -102,7 +102,7 @@ Same setup as above.
 
 Set `it-IT` via [`AppCompatDelete.setApplicationLocales`](https://developer.android.com/reference/androidx/appcompat/app/AppCompatDelegate#setApplicationLocales%28androidx.core.os.LocaleListCompat%29).
 
-![](../../images/2023/04/1-QwTs1GS5Y9QMhwHJCqTRmA.png)
+![The app shows Locale.getDefault as it_IT and the resource configuration in use as it](../../images/2023/04/1-QwTs1GS5Y9QMhwHJCqTRmA.png)
 
 `Locale.getDefault` does follow the application locale now, unlike API <13.
 

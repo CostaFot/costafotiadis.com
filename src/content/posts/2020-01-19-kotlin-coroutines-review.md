@@ -9,7 +9,7 @@ feature_image: ../../images/2026/03/Screenshot-2026-03-17-013307.png
 original_url: https://www.costafotiadis.com/kotlin-coroutines-review/
 ---
 
-![](../../images/2020/01/1-QFC70PNU04Uz047hPrKpxw.jpeg)
+![Friendship ended meme, edited to read "Friendship ended with RxJava, now Coroutines is my best friend"](../../images/2020/01/1-QFC70PNU04Uz047hPrKpxw.jpeg)
 
 Concurrency on Android has been weird to say the least.
 
@@ -63,13 +63,13 @@ To put it simply, _coroutines_ are _suspend_ functions. They are just like regul
 
 Suspend functions need to be called inside a _coroutineScope_ otherwise the editor will complain.
 
-![](../../images/2020/01/1-KU66q_BMr2mOFhUStcXR8A.png)
+![Android Studio error on a call to getPost(): Suspend function 'getPost' should be called only from a coroutine or another suspend function](../../images/2020/01/1-KU66q_BMr2mOFhUStcXR8A.png)
 
 A scope is like basket where you can put all your coroutines in. Kinda like a C_ompositeDisposable_ if you are familiar with RxJava.
 
 It essentially enforces the monkey banging on the keyb- errr developer to think about memory leaks.
 
-![](../../images/2020/01/1-OxQGdh-nctg55G_CafHmew.png)
+![Cartoon of a man with glasses and buck teeth, captioned "Ackchyually"](../../images/2020/01/1-OxQGdh-nctg55G_CafHmew.png)
 
 *“B-b-but the documentation says-” — shhh, nobody cares*
 
@@ -179,13 +179,13 @@ Inside _viewModelScope_ you should never expect anything to happen “immediatel
 
 Tap the little button and check it out.
 
-![](../../images/2020/01/1-TlmcY0QZDeeLFdZLLkpoxg.gif)
+![Screen recording of an Android app. A "Click me!" button is tapped, changes to "Loading", then shows the title of a Reddit post.](../../images/2020/01/1-TlmcY0QZDeeLFdZLLkpoxg.gif)
 
 Not going to win any design awards but it’s a start.
 
 ---
 
-![](../../images/2020/01/1-XAheKYkcR6HxTe0b4Q1i7w.jpeg)
+![Milton from Office Space at his desk, captioned "I was told there would be testing"](../../images/2020/01/1-XAheKYkcR6HxTe0b4Q1i7w.jpeg)
 
 Follow on to the next part:
 

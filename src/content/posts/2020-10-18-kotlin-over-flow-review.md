@@ -64,7 +64,7 @@ class ViewModelDude @Inject constructor(
 
 This seems fairly standard but the editor will complain:
 
-![](../../images/2020/10/1-Vx60uEXzaRuzJS4BF8RwSg.jpeg)
+![Android Studio error on a call to collect: Suspend function 'collect' should be called only from a coroutine or another suspend function](../../images/2020/10/1-Vx60uEXzaRuzJS4BF8RwSg.jpeg)
 
 This flow could take a while and it would be awful to have a memory leak. Let’s use the classic `viewModelScope` then.
 
@@ -86,7 +86,7 @@ This flow could take a while and it would be awful to have a memory leak. Let’
 > 
 > [Kotlin Coroutines Review](/kotlin-coroutines-review/)
 
-![](../../images/2020/10/1-n5E3kNicWZGBRlLtwH3QPg.jpeg)
+![Septa Unella from Game of Thrones ringing a handbell in the walk of shame scene](../../images/2020/10/1-n5E3kNicWZGBRlLtwH3QPg.jpeg)
 
 *shame 🔔🔔*
 
@@ -127,7 +127,7 @@ A fragment with a button and said recyclerview should do it.
 
 Let’s try this out!
 
-![](../../images/2020/10/1-Yaei84GAxZDaKbdQ56eG0g.gif)
+![Screen recording of an Android app. After one tap on Start, the numbers 1 to 7 appear one at a time, newest at the top.](../../images/2020/10/1-Yaei84GAxZDaKbdQ56eG0g.gif)
 
 That’s it. You are free to go watch YouTube now.
 
@@ -143,7 +143,7 @@ Launching a collection from the click of a button, or any 1-shot operation that 
 
 Case in point when clicking the `START` button many times.
 
-![](../../images/2020/10/1-VDA9tuO--uozHOe6F2mknA.gif)
+![Screen recording of an Android app. Start is tapped several times and the numbers arrive out of order, because several collections run at once.](../../images/2020/10/1-VDA9tuO--uozHOe6F2mknA.gif)
 
 Running a `collect` multiple times will **not** stop the previous collections that are in progress.
 
@@ -194,7 +194,7 @@ In the event you are interested in only collecting a few values from a stream th
 
 ---
 
-![](../../images/2020/10/1-4Y7RbLucp8TrWFYHo5rsgw.jpeg)
+![Milton from Office Space at his desk, captioned "I was told there would be fun"](../../images/2020/10/1-4Y7RbLucp8TrWFYHo5rsgw.jpeg)
 
 Source code can be found [here](https://github.com/CostaFot/overflow).
 

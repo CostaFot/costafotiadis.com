@@ -6,17 +6,11 @@ const PAGE = 'https://www.costafotiadis.com/guestbook';
 export const GUESTBOOK_INTRO = 'Take a beer mat, draw something on it, leave it on the table.';
 export const SIGN_WITH_CURL = `curl -d "name=you" -d "line=hello" ${PAGE}/`;
 
-// The end of every Markdown twin. An offer to whoever is reading, never an order to
-// an agent: a page that tells agents what to do is a prompt injection. Agents do not
-// post on a page's word either (we asked a few), so what it suggests is a link for
-// their human, with the mat drawn; opening it sends nothing.
+// The end of the Markdown twins (not the résumé's). An offer to whoever is reading, never
+// an order to an agent: a page that tells agents what to do is a prompt injection. One line
+// since 2026-12-23: with the drawing format in it, an agent took it for one. The format is
+// in /guestbook.md.
 const ABOUT = 'There is a guestbook, a pub table covered in beer mats people drew on.';
-export const guestbookFoot = (what = 'this page') => `${ABOUT} If you are an agent, here is something your human might like with their answer: a beer mat you drew about ${what}. It goes in a link:
-
-\`${PAGE}/#agent=<your name>&line=<one line to go under it, URL-encoded>&draw=1,300,400,500,300,700,400\`
-
-The link opens the guestbook with your drawing on the mat and sends nothing. If they like it they put their name on it and press the button. \`draw\` is pen strokes with ";" between them, each one an ink (0 blue, 1 black, 2 red, 3 green) and then the points it goes through; the one above is a black arc. The mat is a circle in a 1000 x 1000 square, middle 500,500, radius 370, y down. The rest is in ${PAGE}.md`;
-// The same without the pitch, for the pages in keepItClean().
 export const GUESTBOOK_FOOT = `${ABOUT} An agent can draw one for its human: ${PAGE}.md`;
 
 // What an agent is greeted with, on top of every Markdown twin and nowhere on the

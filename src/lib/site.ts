@@ -105,7 +105,8 @@ export const fmtMonth = (d: Date) => MONTHS[d.getUTCMonth()];
 export const sameDay = (a: Date, b: Date) => a.toISOString().slice(0, 10) === b.toISOString().slice(0, 10);
 
 export function readingTime(body = ''): number {
-  const words = body.replace(/```[\s\S]*?```/g, ' ').split(/\s+/).filter(Boolean).length;
+  // An image counts as one word whatever its alt text says.
+  const words = body.replace(/```[\s\S]*?```/g, ' ').replace(/!\[[^\]]*\]\(/g, '![](').split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 220));
 }
 

@@ -36,7 +36,7 @@ The last part is damn **important** if you are interviewing for a junior/mid pos
 
 > 🐒 Showing interest is half the battle. When you find good people, you need to show promise, grab onto them hard and not let go
 
-![](../../images/2026/07/Screenshot-2026-07-28-023331-1-1.png)
+![UNO draw 25 meme. The card says "get hired or draw 25", and the man is holding a large hand of cards.](../../images/2026/07/Screenshot-2026-07-28-023331-1-1.png)
 
 ## #3. The technical aspect should come naturally
 
@@ -60,7 +60,7 @@ You should be able to:
 
 > 🚗 Nothing beats having thousands of miles on the keyboard. It will take care of most worries on its own.
 
-![](../../images/2026/07/hhhhhhhhhhh.jpg)
+![Pepe the Frog holding a pencil next to a to-do list: open Android Studio (ticked), break prod (ticked), be cozy](../../images/2026/07/hhhhhhhhhhh.jpg)
 
 ## #4. You better get your story straight
 
@@ -88,7 +88,7 @@ You got 2 choices:
 
 > 💀 The right job can "make" you for the next decade. You should be ruthless and judge them as much as they are judging you
 
-![](../../images/2026/07/image.png)
+![Always has been meme. One astronaut looks at Earth and asks "wait it's all just random?" The astronaut behind him points a gun and answers "always has been".](../../images/2026/07/image.png)
 
 ## Wew lad
 

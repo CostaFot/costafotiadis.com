@@ -2,7 +2,7 @@
 // and /llms.txt for the whole site. server.js also serves these to terminal
 // clients (curl, wget, httpie, xh) that ask for the HTML URL.
 import type { CollectionEntry } from 'astro:content';
-import { SITE, fmtDate, readingTime, excerptOf } from './site';
+import { SITE, FOOTER, fmtDate, readingTime, excerptOf } from './site';
 import { type Thing, THINGS_INTRO, byDay, longDay, parts, mark, rawImageUrl } from './things';
 import { EXPERIMENTS, LAB_INTRO } from './lab';
 import type { Appearance, AppearanceGroup } from './elsewhere';
@@ -11,7 +11,9 @@ import { type Verdict, verdictLabel } from './pangram';
 import { viewsText, mediumNote } from './views';
 import { signedBy, thousands } from './mats';
 import type { Table } from './mats-build';
-import { agentHelloMd, DRAWING, GUESTBOOK_FOOT, GUESTBOOK_INTRO, LINK_DRAWING, SEND_DRAWING, SIGN_WITH_CURL, guestbookFoot, keepItClean } from './guestbook-words';
+import type { Install } from './desk';
+import apps from '../data/stats-apps.json';
+import { agentHelloMd, DRAWING, GUESTBOOK_FOOT, GUESTBOOK_INTRO, LINK_DRAWING, SEND_DRAWING, SIGN_WITH_CURL, keepItClean } from './guestbook-words';
 
 type Entry = CollectionEntry<'posts'> | CollectionEntry<'pages'>;
 
@@ -22,6 +24,10 @@ export function absolutise(body: string): string {
     .replace(/\]\(\.\.\/\.\.\/images\//g, `](${SITE.url}/images/`)
     .replace(/\]\(\/(?!\/)/g, `](${SITE.url}/`);
 }
+
+// What the /me/ page leaves to the résumé and the footer, for its twin only.
+const profile = (label: string) => `[${label}](${FOOTER.find((l) => l.label === label)!.href})`;
+const ABOUT_ME = `Bristol, UK · ${profile('GitHub')} · ${profile('LinkedIn')}`;
 
 // `featured` is the post's "featured in" line; `verdict` its Pangram line;
 // `views` its page views as of the build (left out when unknown, with the
@@ -63,15 +69,62 @@ export function entryMarkdown(
     return g.projects.some((p) => p.body) ? lines.join('\n') : `## ${g.name}${g.note ? ` (${g.note})` : ''}\n\n${lines.join('\n')}`;
   }).filter(Boolean);
   const body = absolutise((entry.body || '').trim());
-  return [`# ${entry.data.title}`, meta.join('  \n'), ...(keepItClean(entry.data.slug) ? [] : [agentHelloMd(entry.data.slug)]), '---', ...(body ? [body] : []), ...desk, ...groups, '---', keepItClean(entry.data.slug) ? GUESTBOOK_FOOT : guestbookFoot(entry.collection === 'posts' ? 'this post' : undefined)].join('\n\n') + '\n';
+  const { slug } = entry.data;
+  return [`# ${entry.data.title}`, meta.join('  \n'), ...(keepItClean(slug) ? [] : [agentHelloMd(slug)]), '---', ...(body ? [body] : []), ...(slug === 'me' ? [ABOUT_ME] : []), ...desk, ...groups, ...(slug === 'resume' ? [] : ['---', GUESTBOOK_FOOT])].join('\n\n') + '\n';
 }
 
-// One line per post, newest first. Both index.md and llms.txt are built on it.
+// The post about the feed is called Things, like the feed; the lists say which is which.
+const POST_NOTES: Record<string, string> = { 'building-things': 'The post about how the feed works. ' };
+
+// One line per post, newest first, with its meta description when it has one.
+// Both index.md and llms.txt are built on it.
 export function postLines(posts: CollectionEntry<'posts'>[]): string[] {
   return posts.map((p) => {
-    const excerpt = excerptOf(p);
-    return `- [${p.data.title}](${SITE.url}/${p.data.slug}.md)${excerpt ? `: ${excerpt}` : ''}`;
+    const about = p.data.description || excerptOf(p);
+    const note = POST_NOTES[p.data.slug] ?? '';
+    return `- [${p.data.title}](${SITE.url}/${p.data.slug}.md)${note || about ? `: ${note}${about}` : ''}`;
   });
+}
+
+const STATS_INTRO = 'Install numbers for the Command Palette extensions.';
+
+// The Pages section of index.md and llms.txt. /stats/ is not in the pages collection.
+function pageLines(pages: CollectionEntry<'pages'>[]): string {
+  return [
+    ...pages.map((p) => `- [${p.data.title}](${SITE.url}/${p.data.slug}.md)${p.data.description ? `: ${p.data.description}` : ''}`),
+    `- [Stats](${SITE.url}/stats.md): ${STATS_INTRO}`,
+  ].join('\n');
+}
+
+// /stats/ draws its numbers in the browser; this is the same table as of the
+// build. `installs` is undefined when the CSVs could not be fetched.
+export function statsMarkdown(installs?: Install[]): string {
+  const row = (...cells: (string | number)[]) => `| ${cells.map((c) => (typeof c === 'number' ? thousands(c) : c)).join(' | ')} |`;
+  const sum = (key: 'now' | 'gh' | 'store' | 'week') => (installs ?? []).reduce((n, i) => n + i[key], 0);
+  const links = apps.map((a) => `- ${a.name}: [GitHub](https://github.com/${a.repo}), [Microsoft Store](https://apps.microsoft.com/detail/${a.storeId})`);
+  const numbers = installs?.length
+    ? [
+        `Figures as of ${installs.map((i) => i.date).sort().at(-1)}, read when the site was last built. The HTML page has the current ones.`,
+        [
+          row('Extension', 'Total installs', 'GitHub + WinGet', 'Microsoft Store', 'Last 7 days'),
+          '| --- | ---: | ---: | ---: | ---: |',
+          ...installs.map((i) => row(i.name, i.now, i.gh, i.store, i.week)),
+          row('Total', sum('now'), sum('gh'), sum('store'), sum('week')),
+        ].join('\n'),
+      ]
+    : ['The figures were unavailable when the site was last built. The HTML page fetches the current ones.'];
+  return [
+    '# Stats',
+    `${STATS_INTRO} Recorded daily.`,
+    `${SITE.url}/stats/ · [the data](https://github.com/CostaFot/stats/tree/data/data)`,
+    agentHelloMd('stats'),
+    '---',
+    ...numbers,
+    'GitHub counts direct and WinGet release downloads. The Store counts acquisitions and lags a day or two.',
+    `## Extensions\n\n${links.join('\n')}`,
+    '---',
+    GUESTBOOK_FOOT,
+  ].join('\n\n') + '\n';
 }
 
 // The things feed as one Markdown page: a heading per day, a line per entry.
@@ -98,7 +151,7 @@ export function thingsMarkdown(things: Thing[]): string {
     agentHelloMd('things'),
     ...days,
     '---',
-    guestbookFoot('one of these'),
+    GUESTBOOK_FOOT,
   ].join('\n\n') + '\n';
 }
 
@@ -140,7 +193,6 @@ export function siteMarkdown(posts: CollectionEntry<'posts'>[], pages: Collectio
     byYear.set(y, [...(byYear.get(y) || []), p]);
   }
   const years = [...byYear.entries()].map(([y, ps]) => `## ${y}\n\n${postLines(ps).join('\n')}`);
-  const pageLines = pages.map((p) => `- [${p.data.title}](${SITE.url}/${p.data.slug}.md)`);
   return [
     `# ${SITE.title}`,
     SITE.description,
@@ -148,8 +200,8 @@ export function siteMarkdown(posts: CollectionEntry<'posts'>[], pages: Collectio
     agentHelloMd(''),
     ...(beers.length ? [`## Most beers\n\n${beers.join('\n')}`] : []),
     ...years,
-    `## Pages\n\n${pageLines.join('\n')}`,
-    `## Things\n\n- [Things](${SITE.url}/things.md): ${THINGS_INTRO}`,
+    `## Pages\n\n${pageLines(pages)}`,
+    `## Things\n\n- [Things](${SITE.url}/things.md): The feed. ${THINGS_INTRO}`,
     `## Guestbook\n\n- [Guestbook](${SITE.url}/guestbook.md): ${GUESTBOOK_INTRO} ${AGENTS_TOO}`,
     labSection(),
   ].join('\n\n') + '\n';
@@ -157,15 +209,14 @@ export function siteMarkdown(posts: CollectionEntry<'posts'>[], pages: Collectio
 
 // https://llmstxt.org/ — a title, a blockquote summary, then link lists.
 export function llmsTxt(posts: CollectionEntry<'posts'>[], pages: CollectionEntry<'pages'>[]): string {
-  const pageLines = pages.map((p) => `- [${p.data.title}](${SITE.url}/${p.data.slug}.md)`);
   return [
     `# ${SITE.title}`,
     `> ${SITE.description}. Personal site of Costa Fotiadis, an Android engineer.`,
     `Every post and page is available as Markdown at its own URL with a \`.md\` extension, for example ${SITE.url}/${posts[0].data.slug}.md. The HTML version is the same URL with a trailing slash.`,
     agentHelloMd('llms.txt'),
     `## Posts\n\n${postLines(posts).join('\n')}`,
-    `## Pages\n\n${pageLines.join('\n')}`,
-    `## Things\n\n- [Things](${SITE.url}/things.md): ${THINGS_INTRO} One Markdown page for the whole feed.`,
+    `## Pages\n\n${pageLines(pages)}`,
+    `## Things\n\n- [Things](${SITE.url}/things.md): The feed. ${THINGS_INTRO} One Markdown page for the whole feed.`,
     `## Guestbook\n\n- [Guestbook](${SITE.url}/guestbook.md): ${GUESTBOOK_INTRO} ${AGENTS_TOO} \`${SIGN_WITH_CURL}\` signs it without a drawing.`,
     labSection(),
     `## Optional\n\n- [RSS feed](${SITE.url}/rss.xml)\n- [Source on GitHub](${SITE.repo})`,

@@ -26,7 +26,7 @@ Around the same time, we got the AI autocomplete/chat onslaught for coding. Copi
 
 Frankly, the autocomplete phase was absolute crap.
 
-![](../../images/2026/09/clippy-help.png "meme")
+![Clippy in front of a sheet of paper, asking "It looks like your code is dogshit. Would you like some help with that?" The buttons are "Yes" and "Fuck off".](../../images/2026/09/clippy-help.png "meme")
 
 It got in the way like a nagging Clippy (let me write my code!), and its suggestions were always hit and miss. I ended up turning it off as it did more harm than good. In my mind, I knew what I was doing and this stupid AI was getting in the way.
 
@@ -40,7 +40,7 @@ As for the AI hypesters, they really did not do themselves any favors.
 
 Someone needs to take the microphone away from these people. They. Just. Won't. Stop. YAPPING! Even if I found kernels of truth beneath the veneer of nonsense, I had difficulty listening to them without rolling my eyes.
 
-![](../../images/2026/09/sf-sisyphus.png "meme")
+![A man pushing a giant boulder, like Sisyphus, over a dark map of San Francisco](../../images/2026/09/sf-sisyphus.png "meme")
 
 In the real world, working for a large company for years, you start building up an intuition on the way things are. You are very cognizant of the "pulse", for lack of a better term. The code you see on pull requests, PR frequency, how many times you get asked about random things on Slack and by who, who needs help, who is the boss, who is a pro, who can be trusted.. you get the point.
 
@@ -60,7 +60,7 @@ People also stopped asking me questions about the codebase. Actually, they stopp
 
 Pull requests were also coming in hard and fast. Who were these people?! Certainly not the colleagues I knew. Claude was **everywhere**. I diligently kept reviewing PRs, still stuck in the past as my brain kept resisting what it was seeing.
 
-![](../../images/2026/09/scooby-doo-unmask.png "meme")
+![Scooby-Doo unmasking meme. Fred pulls the hood off a tied-up ghost labelled with a +1,610 -345 line diff, and underneath is the Claude logo.](../../images/2026/09/scooby-doo-unmask.png "meme")
 
 ## #4. Depression
 
@@ -68,7 +68,7 @@ By March 2026, my brain was broken. I hadn't manually written code for weeks, ye
 
 I wasn't enjoying any of it.
 
-![](../../images/2026/09/squidward-vibecoders.png "meme")
+![Squidward, labelled "Me", looking out of a window at SpongeBob and Patrick running around happily, labelled "Vibecoders"](../../images/2026/09/squidward-vibecoders.png "meme")
 
 Turns out, the act of writing code and thinking through a problem **was** the reward. It has been for years! Money and food on the table do help, but there was something there that satisfied an itch that no money could fix.
 
@@ -78,7 +78,7 @@ The Fable 5/Astra 6/Opus 5.5 final gut punch has made it evident that the job is
 
 But, I also have so much fun making things that are funny, silly, useful and/or a combination of all 3. Hopefully they make money too.
 
-![](../../images/2026/09/pepe-shareholder-value.png "meme")
+![Pepe the Frog in an office, wearing a T-shirt that says "Not now kitten, daddy is increasing shareholder value"](../../images/2026/09/pepe-shareholder-value.png "meme")
 
 ## Anyways
 

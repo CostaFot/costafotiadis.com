@@ -34,7 +34,7 @@ _(slightly_ shortened snippets below for brevity)
 
 A Chrome extension that adds `Ask Claude` to the right-click menu. Drag the cursor to select some text, right-click on it, and it opens Claude with enough context to _maybe_ give a useful answer.
 
-![](../../images/2026/03/tinyshot--8-.png)
+![A post on X with its text selected and the right-click menu open. The menu has an "Ask Claude" item with the selected text.](../../images/2026/03/tinyshot--8-.png)
 
 ### Just three files?
 
@@ -105,7 +105,7 @@ Since Claude's UI takes a bit of time until the button is actually rendered (may
 
 `chrome://extensions` → Developer mode → Load unpacked → point to root of project. Done.
 
-![](../../images/2026/03/tinyshot--6-.png)
+![Chrome's extensions page with the "Load unpacked" button, and an arrow to the installed extension, Ask Claude 1.0](../../images/2026/03/tinyshot--6-.png)
 
 ### Anyways
 

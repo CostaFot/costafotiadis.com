@@ -47,7 +47,7 @@ The job of `viewmodel.updateState()` is to generate a new, random `state` string
 
 But what about its children?
 
-![](../../images/2023/05/1-ybVP749wys2pKxxqEnhSMQ.png)
+![Helen Lovejoy from The Simpsons saying "Oh, won't somebody please think of the children?"](../../images/2023/05/1-ybVP749wys2pKxxqEnhSMQ.png)
 
 #### First pass
 
@@ -90,7 +90,7 @@ This is a bit sloppy, but hey, it works.
 
 The layout hierarchy at the moment looks like this:
 
-![](../../images/2023/05/1-G_e8qYGAYLlcHyEga64ECw.png)
+![Layout Inspector tree: MainContent contains a Column with two Texts, a Button, another Text and a second Button. Each Button contains a Text.](../../images/2023/05/1-G_e8qYGAYLlcHyEga64ECw.png)
 
 Upon clicking the first `Button`, `state` will be updated and trigger recomposition on `MainContent`.
 
@@ -102,7 +102,7 @@ The first `Button` should also recompose. Twice in fact. Once on press, and once
 
 #### The reality?
 
-![](../../images/2023/05/1-XhXTOg3V364W2tZPr39YIw.png)
+![Layout Inspector with recomposition counts. The first Button has recomposed twice and the second Button once, circled with question marks.](../../images/2023/05/1-XhXTOg3V364W2tZPr39YIw.png)
 
 *Numbers on the left column represent recomposition count, on the right is the skipped count.*
 
@@ -134,7 +134,7 @@ fun MainScreen(
 
 Hey, the second button is skipping recomposition now.
 
-![](../../images/2023/05/1-m4Moaf9ix2lLNq_vFV0Tjw.png)
+![Layout Inspector with recomposition counts. The first Button has recomposed twice and the second Button is now skipped once, marked with a green tick.](../../images/2023/05/1-m4Moaf9ix2lLNq_vFV0Tjw.png)
 
 #### Enhance 🔍
 
@@ -208,7 +208,7 @@ All the newly created custom composables now have their own recomposition scope.
 
 Layout inspector begs to differ.
 
-![](../../images/2023/05/1-4gY1Dqh3B5Fb75a9LsQWzw.png)
+![Layout Inspector with recomposition counts. FirstComposable and SecondComposable are circled, each recomposed once.](../../images/2023/05/1-4gY1Dqh3B5Fb75a9LsQWzw.png)
 
 *wat*
 
@@ -252,7 +252,7 @@ Are we just seeing weird things due to using the layout inspector on the `debug`
 
 Thus, I am invoking Cunningham’s Law by posting the wrong answer here in an attempt to get corrected in the comments.
 
-![](../../images/2023/05/1-Rn3iM5MUFhkn1EADj0AIaw.png)
+![The scroll of truth comic. An explorer finds the scroll after 15 years, it reads "maybe you should actually read the docs for once in your life", and he throws it away.](../../images/2023/05/1-Rn3iM5MUFhkn1EADj0AIaw.png)
 
 #### We have to go deeper
 
@@ -289,7 +289,7 @@ Checking the layout inspector one final time, nothing should be recomposed apart
 
 Ideally, some composables **should not even be evaluated** for recomposition, as their parent composable is skipped altogether.
 
-![](../../images/2023/05/1-98ShyxoE269GHrfPmj9_0g.gif)
+![Layout Inspector showing FirstComposable and SecondComposable each skipped once, while a man in a clerical collar pops up on a green screen in the corner](../../images/2023/05/1-98ShyxoE269GHrfPmj9_0g.gif)
 
 Hey, it worked!
 
@@ -318,7 +318,7 @@ private fun SecondComposable(onDoSomethingElse: suspend () -> Unit) {
 
 Remember: the `SecondComposable` is never interacted with, and it has nothing to do with `state`. Only the `Button` inside `FirstComposable` is clicked.
 
-![](../../images/2023/05/1-Y_6QhNb_fHvIZkOCOsLd7Q.png)
+![Layout Inspector with recomposition counts. SecondComposable and the Button inside it are circled, each recomposed once.](../../images/2023/05/1-Y_6QhNb_fHvIZkOCOsLd7Q.png)
 
 It seems that suspend functions are not ideal parameters for composables. `SecondComposable` and its child `Button` are being recomposed for no reason.
 
@@ -355,13 +355,13 @@ private fun SecondComposable(onDoSomethingElse: suspend () -> Unit) {
 
 *SecondComposable.kt*
 
-![](../../images/2023/05/1-z6Eur2h3jGh3xMjj6b87mw.png)
+![Layout Inspector with recomposition counts. SecondComposable has recomposed once, circled in red, and the Text and Button inside it are skipped, circled in green.](../../images/2023/05/1-z6Eur2h3jGh3xMjj6b87mw.png)
 
 #### Addendum
 
 If you made it this far, you might be thinking: is all this even worth it?
 
-![](../../images/2023/05/1-TPPbyiVF0Sp9q8M5Kgq8Bg.png)
+![Simpsons meme. The class shouts "Say the line!", Bart sighs "It depends", and the class cheers.](../../images/2023/05/1-TPPbyiVF0Sp9q8M5Kgq8Bg.png)
 
 The docs and various blogs on the internet are against premature optimization.
 

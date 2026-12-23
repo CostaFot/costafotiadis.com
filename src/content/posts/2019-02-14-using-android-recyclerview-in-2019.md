@@ -327,7 +327,7 @@ The result will have succeeded if the list is not null and not empty. That means
 
 Now your question will probably be marked as duplicate and down-voted to oblivion.
 
-![](../../images/2019/02/1-myD0lcpTpVrPWqLaVmma0g.jpeg)
+![A Stack Overflow notice reading "marked as duplicate by grgarside", with surprised Pikachu below it](../../images/2019/02/1-myD0lcpTpVrPWqLaVmma0g.jpeg)
 
 ---
 
@@ -354,7 +354,7 @@ The list itself is a bunch of jibberish and the method that was used to generate
 
 No matter what happens, be it no changes or only 1 item, **DiffUtil** will do the necessary amount of work and you can avoid calling the dreaded _notifyDataSetChanged / notifyItemChanged / etc_ adapter methods.
 
-![](../../images/2019/02/1-PkUfZeThR9QEOq21YgQZ2w.gif)
+![Animated meme of a bearded Jeremiah Johnson nodding in approval as the camera pulls back](../../images/2019/02/1-PkUfZeThR9QEOq21YgQZ2w.gif)
 
 *noice one mate*
 

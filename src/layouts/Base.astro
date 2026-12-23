@@ -22,10 +22,11 @@ interface Props {
   updated?: Date;
   home?: boolean;
   markdown?: string; // path of the Markdown twin of this page, if it has one
+  markdownLink?: boolean; // false leaves the twin out of the footer; the head still names it
   noindex?: boolean; // drafts: rendered, but kept out of search engines
   jsonld?: object; // schema.org structured data for the head (src/lib/jsonld.ts)
 }
-const { title, description = SITE.description, image, type = 'website', published, updated, home = false, markdown, noindex = false, jsonld } = Astro.props;
+const { title, description = SITE.description, image, type = 'website', published, updated, home = false, markdown, markdownLink = true, noindex = false, jsonld } = Astro.props;
 const fullTitle = title ? `${title} — ${SITE.title}` : 'costafotiadis.com';
 // The title a shared link shows: a post's headline stands on its own, any other page
 // ("Me", "Resume", "Lab") gets the name after it, and the homepage is the name.
@@ -129,7 +130,7 @@ const defaultScheme = defaultSkin ? SKINS[defaultSkin] : DEFAULT_THEME === 'auto
           ) : (
             <>built locally on {fmtDate(BUILD.date)}</>
           )}
-          {markdown && <> · <a href={markdown}>markdown</a></>}
+          {markdown && markdownLink && <> · <a href={markdown}>markdown</a></>}
         </p>
       </footer>
     </div>

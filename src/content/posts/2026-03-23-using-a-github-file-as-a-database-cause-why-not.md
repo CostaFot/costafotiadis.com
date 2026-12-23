@@ -14,7 +14,7 @@ The problem is, I'm allergic to anything that resembles real backend work on a s
 
 ### TL;DR
 
-![](../../images/2026/03/image-4.png)
+![Diagram of the beer button. On load it sends GET /claps to a Flask app, which reads the count from claps.json on GitHub. On click it sends POST /claps and sets localStorage, the Flask app increments the count, and a git commit updates claps.json.](../../images/2026/03/image-4.png)
 
 ### The backend
 
@@ -60,7 +60,7 @@ The button is injected via Ghost's [`code injection`](https://ghost.org/tutorial
 
 On click it sends a `POST` and stores the clap in `localStorage`, so the same browser can't clap twice (no cheating!). Then a random first-clap message shows up.
 
-![](../../images/2026/03/output-2.gif)
+![Screen recording of the beer button. It reads "4 beers", is clicked, shows "Hick!" and then reads "5 beers".](../../images/2026/03/output-2.gif)
 
 There's also a silly easter-egg when clicking again. Try it out at the end of this post. 👇(shameless)
 

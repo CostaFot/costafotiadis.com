@@ -20,7 +20,7 @@ Let's lose a few braincells together, shall we?
 
 Code is on [GitHub](https://github.com/CostaFot/KMPClock) if you want to skip the post entirely and miss out on all the memes.
 
-![](../../images/2026/04/tinyshot--10-.png)
+![A small clock reading 20:36 in the bottom right corner of a Windows desktop, enlarged in two steps](../../images/2026/04/tinyshot--10-.png)
 
 ### Housekeeping
 
@@ -44,7 +44,7 @@ SetWindowLong(windowHandle, EXTENDED_STYLE, currentStyle | 0x80)
 
 It really did work just fine as a classic caveman solution. 🧌
 
-![](../../images/2026/04/Screenshot-2026-04-06-004755.png)
+![The Office meme. "Corporate needs you to find the differences between this picture and this picture", with cards reading "100-line script" and "overengineered KMP project". Pam: "They're the same picture."](../../images/2026/04/Screenshot-2026-04-06-004755.png)
 
 The Powershell script itself was abstracting out quite a lot of complexity. Technically we _could_ shove all of this into a single `.kt` file and call it a day.
 
@@ -52,13 +52,13 @@ But where's the fun in that?
 
 If we are to do this the right™ way, it's worth mapping out what we actually need to replicate.
 
-![](../../images/2026/04/image-4.png)
+![What the app needs and what does it: UI rendering with Compose Desktop, dependency injection with Koin, position persistence with kotlinx.serialization and a JSON file, native Windows API with Java Native Access (JNA), publishing with GitHub Actions and Inno Setup](../../images/2026/04/image-4.png)
 
 ### Setting up the window
 
 By default, the [KMP project template](https://kmp.jetbrains.com/?desktop=true&includeTests=true) gives us a basic window with title and controls.
 
-![](../../images/2026/04/image-9.png)
+![Default Compose Desktop window titled KMPTestProject, with a title bar, window controls and a "Click me!" button](../../images/2026/04/image-9.png)
 
 We need to kill the title bar, make the background transparent, keep it always-on-top, and make the whole surface draggable since there's no title bar to grab.
 
@@ -155,7 +155,7 @@ init {
 
 By default, Compose Desktop windows show up in the taskbar.
 
-![](../../images/2026/04/image-6.png)
+![Windows taskbar with the app's icon circled in red](../../images/2026/04/image-6.png)
 
 Wait a minute! We want it to behave like a system tray utility, not a regular app window. 💢
 
@@ -163,7 +163,7 @@ Here's where it gets interesting though. The PowerShell script hid the window fr
 
 In Kotlin, we can do this via [Java Native Access](https://mvnrepository.com/artifact/net.java.dev.jna/jna) – a library that lets JVM languages call native OS functions without writing any C code.
 
-![](../../images/2026/04/image-8.png)
+![PowerShell calls and their Kotlin equivalents: DllImport of user32.dll becomes Native.load, windowHelper.Handle becomes FindWindowA, GetWindowLong becomes GetWindowLongA, and SetWindowLong with the 0x80 "hide from taskbar" flag becomes SetWindowLongA](../../images/2026/04/image-8.png)
 
 Now that we know the mapping, writing the code is straightforward enough.
 
@@ -229,7 +229,7 @@ Tray(
 
 Show, hide, exit. That's all it needs.
 
-![](../../images/2026/04/image-13.png)
+![System tray icon of a doge with its menu open, showing Hide and Exit](../../images/2026/04/image-13.png)
 
 ### What about position persistence?
 
@@ -260,7 +260,7 @@ class PositionRepository {
 
 After building the **release** variant of the app – via `./gradlew :composeApp:packageReleaseMsi` – with obfuscation enabled, I ran into all sorts of crashes.
 
-![](../../images/2026/04/image-16.png)
+![Windows error dialog: Can't obtain static method dispose from class com.sun.jna.Native](../../images/2026/04/image-16.png)
 
 *Can't obtain static method dispose from class com.sun.jna.Native*
 
@@ -304,7 +304,7 @@ The Windows distributable gets wrapped into an installer via [Inno Setup](https:
 
 No admin rights, opt-in shortcuts, start on login — and it's already on `windows-latest` runners so nothing to install.
 
-![](../../images/2026/04/Screenshot-2026-04-05-233747-2.png)
+![DogeClock 1.0.0 installer asking for additional tasks. "Create a desktop shortcut" and "Start on login" are ticked, "Create Start Menu shortcut" is not.](../../images/2026/04/Screenshot-2026-04-05-233747-2.png)
 
 ### Anyways
 

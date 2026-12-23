@@ -2,6 +2,7 @@
 title: "Elsewhere"
 slug: elsewhere
 date_published: 2026-09-03T12:00:00.000Z
+description: "Where Costa Fotiadis' posts and work have been featured: a GDG London talk, Google I/O 2026, the Android Developers Blog, Android Weekly and jetc.dev."
 elsewhere:
   - name: Talks
     items:

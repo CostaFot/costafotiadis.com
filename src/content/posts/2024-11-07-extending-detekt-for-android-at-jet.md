@@ -111,7 +111,7 @@ The `resources/META-info/services/io.gitlab.arturbosch.detekt.api.RuleSetProvide
 com.jet.detektcustomrules.JetRuleSetProvider
 ```
 
-![](../../images/2026/07/1_9TgMA8hERCBXeUX1OdwBEg.webp)
+![Project tree with a file named io.gitlab.arturbosch.detekt.api.RuleSetProvider under src/main/resources/META-INF/services](../../images/2026/07/1_9TgMA8hERCBXeUX1OdwBEg.webp)
 
 ### Sharing this to the rest of the project
 
@@ -144,7 +144,7 @@ JetRuleSet:
 
 Locally running `<module>:detekt` on a module with an “offending” activity, the HTML report confirms that the rule is working ok.
 
-![](../../images/2026/07/1_JMaifIOxImp-IGGy8GI9yg.webp)
+![Detekt HTML report with one finding from JetRuleSet, EnableEdgeToEdgeRule: AppCompatActivity should use enableEdgeToEdge as it is enforced when targeting Android 15](../../images/2026/07/1_JMaifIOxImp-IGGy8GI9yg.webp)
 
 For CI, [`danger-kotlin`](https://github.com/danger/kotlin) is used to post this exact message as a comment on pull requests.
 
@@ -185,7 +185,7 @@ The JET Android app has plenty more rules like this one. For example:
 -   Enforcing usage of custom annotations for Dagger2
 -   And a few other esoteric rules that would make no sense for people outside this project 😅
 
-![](../../images/2026/07/1_kVw58Fxn7JOTYERJ18yyfg.webp)
+![Tuxedo Winnie the Pooh meme. Plain Pooh: "thing that does the boring work for me". Pooh in a tuxedo: "static code analysis tool".](../../images/2026/07/1_kVw58Fxn7JOTYERJ18yyfg.webp)
 
 ### Deprecating ourselves
 

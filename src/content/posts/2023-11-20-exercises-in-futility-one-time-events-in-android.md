@@ -63,7 +63,7 @@ It also introduces manual steps to handle/reset the state at the right time, thu
 
 Sometimes, you just need a bit of a caveman approach that just works and is unit-testable. Should it _really_ be this complicated? 😰
 
-![](../../images/2023/11/1-qeg8-GwUjx2DNSWAW1ku5w.jpeg)
+![Boardroom meme. The boss asks for a new convoluted way to send a one-time event to the UI. The answers are "StateFlow!", "one-time events are an anti-pattern" and "how about EventBus?", and the last person is thrown out of the window.](../../images/2023/11/1-qeg8-GwUjx2DNSWAW1ku5w.jpeg)
 
 #### Option 1 — StateFlow/Compose State
 
@@ -280,7 +280,7 @@ LaunchedEffect(lifecycleOwner) {
 
 #### Option 4 — [EventBus](https://github.com/greenrobot/EventBus)
 
-![](../../images/2023/11/1-c3Jsdfc2AF5mcOyTT-Jl3w.jpeg)
+![Anakin and Padmé meme. Anakin: "I found the perfect way to handle UI events in Android." Padmé: "Surely it's not EventBus again, right? Right?"](../../images/2023/11/1-c3Jsdfc2AF5mcOyTT-Jl3w.jpeg)
 
 *last EventBus joke, I swear*
 

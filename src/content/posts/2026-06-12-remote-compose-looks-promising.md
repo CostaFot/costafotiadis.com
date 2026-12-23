@@ -14,7 +14,7 @@ Just Eat Takeaway (JET) is a global food delivery network handling millions of a
 
 To get around this, we have a fair few UI components that need to change without shipping a release — offer cards, promo banners, offline and holiday screens, random little UI experiments — you get the picture.
 
-![](../../images/2026/06/1_KNkikXrweeFakQbKum6G3Q.webp)
+![Two promotional cards from the Just Eat app: "40% off your first order" and "Save 60% on Fruitful Mondays", each with an "Order now" button](../../images/2026/06/1_KNkikXrweeFakQbKum6G3Q.webp)
 
 Today, these are powered by the typical technologies:
 
@@ -30,7 +30,7 @@ Granted, it is still in early `alpha` but it also is very much **open source**. 
 
 > ⚠️ At the time of writing, remote compose is on [1.0.0-alpha11](https://developer.android.com/jetpack/androidx/releases/compose-remote#1.0.0-alpha11) ⚠️
 
-![](../../images/2026/06/1_D9h-do2_WcMwrmIDzQIuXQ.webp)
+![Diagram of the Remote Compose flow. At build time a Robolectric test serialises Compose UI to bytes. The server holds the .rc document, updated by a CI pipeline. The device fetches it over HTTP and a native player renders the UI.](../../images/2026/06/1_D9h-do2_WcMwrmIDzQIuXQ.webp)
 
 ### The basics
 
@@ -71,7 +71,7 @@ Two main conventions:
 -   `.rs`/`.rdp`/`.rsp` build remote strings, dp, and sp
 -   `hostAction` tags a clickable element with a name the host catches later
 
-![](../../images/2026/06/1_HSwQObr28Ytelnb9W1cQnA.webp)
+![A row with an orange "Limited time" label and the text "Ends tonight"](../../images/2026/06/1_HSwQObr28Ytelnb9W1cQnA.webp)
 
 ### Generating a document
 
@@ -161,7 +161,7 @@ fun RemoteDocumentScreen(url: String) {
 
 The result itself is already not _too_ bad.
 
-![](../../images/2026/06/1-o95tCpbZ-1DpV3IKDc7SWg.png)
+![Offer card reading "20% off your next order. Use code SAVE20 at checkout. Min. order £15", with a square black "Claim offer" button](../../images/2026/06/1-o95tCpbZ-1DpV3IKDc7SWg.png)
 
 ### Getting fast iterations
 
@@ -233,7 +233,7 @@ fun PieButton(
 
 Now the button looks _almost_ identical to the primary buttons provided by the PIE android library.
 
-![](../../images/2026/06/1-sKSN1ey_apI4VoDNB4KN5Q.png)
+![The same offer card with a full-width, rounded orange "Claim offer" button](../../images/2026/06/1-sKSN1ey_apI4VoDNB4KN5Q.png)
 
 ### What about fonts?
 
@@ -291,7 +291,7 @@ This encodes conversions as runtime expressions against the **player’s** densi
 
 Let’s try an experiment. Record a document with **160 dpi baked-in** density, and one with `RemoteDensity.Host` and check the differences.
 
-![](../../images/2026/06/1-ELDD_QV3KXQA_RfNGRvMkw.png)
+![The same document on two phones. With the baked-in 160 dpi density, boxes and text are tiny. With the host's runtime density they are the expected size.](../../images/2026/06/1-ELDD_QV3KXQA_RfNGRvMkw.png)
 
 The baked-in density makes things look way too small on a modern, high density screen, which makes sense I guess.
 
@@ -370,7 +370,7 @@ For us that means animated offer cards — pulsing highlights, countdowns, progr
 
 The sky seems to be the limit here. I can imagine plenty of creative usages down the line, like [this](https://gist.github.com/costafotjet/53d4ec648c752aa1a4bd13f3437ec8a5) one for example:
 
-![](../../images/2026/06/1-0qV6ag9cVA_iUrBIRGsYrw.gif)
+![Animation of concentric coloured circles growing and shrinking around a white dot on a dark background](../../images/2026/06/1-0qV6ag9cVA_iUrBIRGsYrw.gif)
 
 ### Images
 
@@ -413,7 +413,7 @@ As for URL images; they seem broken in the current alpha. `rememberNamedRemoteBi
 
 The logical conclusion to all this is that we can even provide [full-screen components](https://gist.github.com/costafotjet/18b3da3dc5121569bfd7e0e8002ac81c).
 
-![](../../images/2026/06/1-fqF05gv2C2cYxC-9SM77rQ.png)
+![Full-screen Lieferando message reading "We are unavailable at the moment. Wishing you a Happy New Year from all of us", with a "Change country" button](../../images/2026/06/1-fqF05gv2C2cYxC-9SM77rQ.png)
 
 While I’m not convinced this will _ever_ be a good idea, fully replicating entire layouts in Remote Compose looks highly feasible in the future when the API is more stable.
 

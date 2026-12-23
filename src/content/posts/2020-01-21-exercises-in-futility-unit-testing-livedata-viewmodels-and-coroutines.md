@@ -137,7 +137,7 @@ class PostViewModelTest {
 -   The _stateObserver_ variable is just a mock. Think of it as the observer in the activity/fragment.
 -   The _lifeCycleTestOwner_ plays the role of the lifecycle of the activity/fragment and is created and destroyed before each test.
 
-![](../../images/2020/01/1-5-QCriHlvtyKMK3DBi8uTw.jpeg)
+![The scroll of truth comic. An explorer finds the scroll after 15 years, it reads "unit tests are useless", and he throws it away.](../../images/2020/01/1-5-QCriHlvtyKMK3DBi8uTw.jpeg)
 
 ### Testing?
 

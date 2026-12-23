@@ -18,7 +18,7 @@ This functionality immediately stood out as ideal for the android apps we build 
 
 But first, the end result in action:
 
-![](../../images/2026/07/1_Bq6SRRvWtTODiCS6CyWHWw.gif)
+![Screen recording of a Just Eat Live Update on a Pixel. The order notification shows on the lock screen, then as a "6min" chip in the status bar, and opens the order tracking screen in the app.](../../images/2026/07/1_Bq6SRRvWtTODiCS6CyWHWw.gif)
 
 ### Key metrics
 
@@ -32,7 +32,7 @@ Finally, this sustained attention pays off at the end of the journey. When the o
 
 Let’s have a look at this new functionality and how we implemented it.
 
-![](../../images/2026/07/1_wiPTKktolGlH_ViAso8lNQ.webp)
+![Four Just Eat notifications with progress bars, from "Thanks for your order" through "Delivering your order" to "Delivered"](../../images/2026/07/1_wiPTKktolGlH_ViAso8lNQ.webp)
 
 ### Preface
 
@@ -46,7 +46,7 @@ Promoted notifications appear more prominently on system surfaces, including at 
 
 ### Progress-centric notifications
 
-![](../../images/2026/07/1_dX5wVqM2jEl2CTORYFEmDg.webp)
+![Just Eat notification reading "Thanks for your order. We've received your order and we're on it", with a four-part progress bar and the first part filled](../../images/2026/07/1_dX5wVqM2jEl2CTORYFEmDg.webp)
 
 The only distinction with normal notifications is the progress bar at the bottom.
 
@@ -101,13 +101,13 @@ NotificationCompat
 
 The result:
 
-![](../../images/2026/07/1_4Gp9iVf6SKTrdPHhyQLhGQ.webp)
+![Two Android status bars with a Just Eat chip next to the clock, one reading 30min and the other 31min](../../images/2026/07/1_4Gp9iVf6SKTrdPHhyQLhGQ.webp)
 
 It’s also worth mentioning that the system will automatically start counting down this time—which takes the heavy weight of doing this manually ourselves. 🫡
 
 The notification also gets a cool new look on the lock screen!
 
-![](../../images/2026/07/1_TyE4INLItuxyeWJhsDD2tQ.webp)
+![Lock screen with a Just Eat notification: "Preparing your order. The courier is at the restaurant", with a progress bar](../../images/2026/07/1_TyE4INLItuxyeWJhsDD2tQ.webp)
 
 ### Careful!
 
@@ -165,7 +165,7 @@ We also needed to go through all the necessary work dealing with [foreground ser
 
 After declaring permissions and service type in the manifest, we had a build ready for publishing on Google Play.
 
-![](../../images/2026/07/1_4o8F60H4jZ3Ao18H41cGmA.webp)
+![Tuxedo Winnie the Pooh meme. Plain Pooh: "paperwork". Pooh in a tuxedo: "policy restrictions".](../../images/2026/07/1_4o8F60H4jZ3Ao18H41cGmA.webp)
 
 ### Careful!
 
@@ -179,7 +179,7 @@ The required workflow is to:
 2.  Complete the newly visible declaration form.
 3.  Resubmit the app for approval.
 
-![](../../images/2026/07/1_QOeUzUA3_Vv8u1MHZm-tmA.webp)
+![App content page in Google Play Console with the "Foreground service permissions" declaration circled in yellow](../../images/2026/07/1_QOeUzUA3_Vv8u1MHZm-tmA.webp)
 
 Since we were not familiar with the process, this initially disrupted the release cadence, as we had to quickly revert the changes and push the feature back for a release cycle. Oh, well.
 

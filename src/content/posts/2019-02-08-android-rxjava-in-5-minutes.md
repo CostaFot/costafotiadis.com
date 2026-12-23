@@ -16,7 +16,7 @@ popular: false
 
 What is reactive programming? Observable? Operators? Hot / cold?
 
-![](../../images/2019/02/1-OZ5FdUxAUQDEJfDhUHENMw.jpeg)
+![SpongeBob holding a rainbow between his hands, captioned "Nobody cares"](../../images/2019/02/1-OZ5FdUxAUQDEJfDhUHENMw.jpeg)
 
 *Do i have to give credit in these?*
 
@@ -87,7 +87,7 @@ B-but you gotta know the theory. It’s important!
 
 Sure it is. Alas, it’s out of scope of this thing I wrote instead of going out on a Friday night.
 
-![](../../images/2019/02/1-gbHVZSjGmUOaGQyssTESQw.png)
+![Virgin vs chad meme. The virgin redditor posts on r/androiddev and needs 3 packages and 15 classes for a click listener. The chad programmer actually writes something that works.](../../images/2019/02/1-gbHVZSjGmUOaGQyssTESQw.png)
 
 Override the _onPause()_ function of your activity.
 
@@ -242,7 +242,7 @@ We called the resulting string **“textGenerated”**. You can really call it a
 
 ### The end?
 
-![](../../images/2019/02/1-z9TNQimZn67nBK6UwP8b7g.jpeg)
+![Surprised Pikachu meme, Pikachu with its mouth open](../../images/2019/02/1-z9TNQimZn67nBK6UwP8b7g.jpeg)
 
 *wew lad you made it*
 

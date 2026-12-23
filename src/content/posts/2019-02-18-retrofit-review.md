@@ -31,7 +31,7 @@ So, of course, we will concentrate on the most important aspect of all, cats (or
 
 _Retrofit_ might as well be a synonym for boring and the tutorials out there are really trying hard to be the solution to chronic insomnia so let’s just write something man.
 
-![](../../images/2019/02/1-eOanGtQXc1VClI31-wu8ww.jpeg)
+![Two buttons meme. A sweating man has to choose between a button labelled "Retrofit" and one labelled "Memes".](../../images/2019/02/1-eOanGtQXc1VClI31-wu8ww.jpeg)
 
 Source code can be found here:
 
@@ -224,7 +224,7 @@ class CatsRepository(
 
 ---
 
-![](../../images/2019/02/1-5cFJOhcyyXNYBXFKp5Njxg.jpeg)
+![Milton from Office Space at his desk, captioned "I was told there would be fun"](../../images/2019/02/1-5cFJOhcyyXNYBXFKp5Njxg.jpeg)
 
 I lied.
 

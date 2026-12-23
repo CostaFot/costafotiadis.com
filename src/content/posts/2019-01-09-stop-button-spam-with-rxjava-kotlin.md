@@ -25,7 +25,7 @@ If you are a good boy (or girl) you can move around this issue by using the comm
 
 Still, the answers don’t really satisfy the Chad Developer Principle™.
 
-![](../../images/2019/01/1-gbHVZSjGmUOaGQyssTESQw.png)
+![Virgin vs chad meme. The virgin redditor posts on r/androiddev and needs 3 packages and 15 classes for a click listener. The chad programmer actually writes something that works.](../../images/2019/01/1-gbHVZSjGmUOaGQyssTESQw.png)
 
 ### What you will need
 
@@ -108,7 +108,7 @@ override fun onResume() {
 
 Give it a run and try to spam your button. The toast will be triggered only once and will not be repeated for the next 10 seconds. Kind of like a spell cooldown in WoW but without the female blood elves asking for money in Orgrimmar.
 
-![](../../images/2019/01/1-Fco6QINjTbNLF1a1-RqnwA.gif)
+![Animated meme of a bearded Jeremiah Johnson nodding in approval as the camera pulls back](../../images/2019/01/1-Fco6QINjTbNLF1a1-RqnwA.gif)
 
 ---
 

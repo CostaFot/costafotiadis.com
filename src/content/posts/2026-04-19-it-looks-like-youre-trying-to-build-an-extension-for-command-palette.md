@@ -13,17 +13,17 @@ It took more than a decade, but I finally got tired of running the same five ADB
 
 I've been a heavy user of [Command Palette](https://learn.microsoft.com/en-us/windows/powertoys/command-palette/overview) for the past few months, so I thought — hell, I can spare an hour or two to extend it and never touch the terminal again.
 
-![](../../images/2026/04/Screenshot-2026-04-19-211053--Custom-.png)
+![Anakin and Padmé meme. Anakin: "This weekend project will be super quick I promise." Padmé: "You are not going to waste a month on this, are you? Are you?"](../../images/2026/04/Screenshot-2026-04-19-211053--Custom-.png)
 
 ### TL;DR
 
 Introducing [**ADB extension for Command Palette**](https://github.com/CostaFot/AdbExtension). Type `adb`, pick an app/pick an action and voila!
 
-![](../../images/2026/04/attempt2.png)
+![ADB Extension for Command Palette, listing actions for an app with the adb command each one runs, such as Launch, Restart, Kill Process, Clear App Data, Force Stop and Uninstall](../../images/2026/04/attempt2.png)
 
 I also published it on the Microsoft Store + Winget. I wasted so many hours on this, might as well.
 
-[![](../../images/2026/04/en-us-dark.svg)](https://get.microsoft.com/installer/download/9nhdx4xwcngs?referrer=appbadge)
+[![Download from the Microsoft Store](../../images/2026/04/en-us-dark.svg)](https://get.microsoft.com/installer/download/9nhdx4xwcngs?referrer=appbadge)
 
 `winget install --id CostaFotiadis.ADBExtensionforCommandPalette`
 
@@ -35,7 +35,7 @@ And of course [PowerToys Run](https://learn.microsoft.com/en-us/windows/powertoy
 
 **Command Palette** is Microsoft's newer, nicer take — a searchable palette, and — crucially for this post — **an extension model**. It allows for anyone to add more functionality on top of it. The palette discovers them, indexes them, and runs them.
 
-![](../../images/2026/04/Screenshot-2026-04-19-215215--Custom-.png)
+![The Office meme. "Corporate needs you to find the differences between this picture and this picture", with cards reading "powertoys run" and "command palette". Pam: "They're the same picture."](../../images/2026/04/Screenshot-2026-04-19-215215--Custom-.png)
 
 ### The extension model
 
@@ -81,7 +81,7 @@ process.WaitForExit(); // do NOT move this above the reads
 
 **Why not a library?** Any barely sane person using this most likely has `adb` set on their PATH already. It already handles transport and has the right protocol version for whatever Android build they're on. Why complicate things?
 
-![](../../images/2026/04/cipply.png)
+![Illustration of Clippy with a clipboard and pen, surrounded by tentacles, eyes and crystals](../../images/2026/04/cipply.png)
 
 ### What's in the box
 
@@ -113,7 +113,7 @@ event TypedEventHandler<object, IItemsChangedEventArgs> INotifyItemsChanged.Item
 
 Now I was getting alarm bells in my head writing this whole thing and I am _pretty_ sure this is horribly inefficient. But hey, it worked.
 
-![](../../images/2026/04/image-22.png)
+![Three orangutans around a TV studio desk, one of them saying "where banana", captioned "My last 3 braincells writing C#"](../../images/2026/04/image-22.png)
 
 ### The EXE path is a dead end?
 
@@ -134,7 +134,7 @@ Root: HKCU; Subkey: "...\LocalServer32"; ValueType: string; ValueName: ""; \
 
 The fix: Swap to `{localappdata}\AdbExtension` and set `PrivilegesRequired=lowest`.
 
-![](../../images/2026/04/image-21.png)
+![Windows User Account Control prompt: "Do you want to allow this app to make changes to your device?" for Windows Command Processor, with Yes and No buttons](../../images/2026/04/image-21.png)
 
 *typical UAC prompt*
 
@@ -142,7 +142,7 @@ The fix: Swap to `{localappdata}\AdbExtension` and set `PrivilegesRequired=lowes
 
 Registry correct. No UAC prompt. Installs cleanly. Still does **not** show up in Command Palette.
 
-![](../../images/2026/04/aplris.gif)
+![Ron Swanson from Parks and Recreation looking at his computer, then carrying it outside and throwing it in a dumpster](../../images/2026/04/aplris.gif)
 
 Turns out PowerToys doesn't discover extensions by scanning the registry or a folder like one might expect. It uses some weird Windows API that reads from installed MSIX packages — kind of like the Play Store vs sideloading.
 
@@ -173,7 +173,7 @@ I went with the Store in the end — it must be a fetish at this point, getting 
 
 The dev loop looks like this: submit the MSIX, wait for Microsoft to sign it. Then you upload the signed MSIX to the GitHub release and point the WinGet manifest at it. I mean this sucks but I do not like to spend 300 dollars for a signing cert so WCYD.
 
-![](../../images/2026/04/aplsru.gif)
+![A wrestler opens a coffin at the edge of a WWE ring and The Undertaker sits up in it](../../images/2026/04/aplsru.gif)
 
 ## Anyways
 

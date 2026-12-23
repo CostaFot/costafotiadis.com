@@ -39,13 +39,13 @@ The _RedditViewModel_ is responsible for fetching a post from Reddit while the c
 
 Once the post is fetched the activity’s observer is notified and we show it to the user.
 
-![](../../images/2020/02/1-oBIL56K5ccjeuPG38_wFsg.gif)
+![Screen recording of an Android app. A "Click me!" button is tapped, changes to "Loading", then shows the title of a Reddit post.](../../images/2020/02/1-oBIL56K5ccjeuPG38_wFsg.gif)
 
 *award winning design™*
 
 This is all well and good until you put your app in the background and wait for a few minutes.
 
-![](../../images/2020/02/1-KUy_7NyDjscAcLUYXTXG0A.png)
+![The Logcat toolbar in Android Studio with the pointer on the red square button, tooltip "Terminate Application"](../../images/2020/02/1-KUy_7NyDjscAcLUYXTXG0A.png)
 
 *Or just kill the app yourself by clicking this little icon in the __LogCat__*
 
@@ -131,7 +131,7 @@ Providing the activity is not too hard either it seems. 🤔
 
 I guess now is the right time to tie these together.
 
-![](../../images/2020/02/1-1YJ60r8HA-HqhAgBS53E6g.jpeg)
+![Patrick Star pushing something across a table in two panels, captioned "Let's take all the things an activity can do and put them in the ViewModel instead"](../../images/2020/02/1-1YJ60r8HA-HqhAgBS53E6g.jpeg)
 
 ### Reddit driven development
 
@@ -254,7 +254,7 @@ sealed class RedditPost {
 
 Give the app another run and everything should work. Try initiating process death after fetching the reddit post with the red button found in _LogCat_ too. The UI state should not be lost upon bringing the app in the foreground.
 
-![](../../images/2020/02/1-LR_nU15aPe2c86SVzBBRVQ.jpeg)
+![Expanding brain meme in four steps: onSaveInstance, plain ViewModel, ViewModel SavedState, restart app if 5 minutes have passed while in background](../../images/2020/02/1-LR_nU15aPe2c86SVzBBRVQ.jpeg)
 
 ### Wew lad
 

@@ -13,7 +13,7 @@ original_url: https://www.costafotiadis.com/going-edge-to-edge-with-compose-with
 
 Watching YouTube, one might notice a nice lighting effect going on around the edges of a video.
 
-![](../../images/2024/03/1-WjUkKBFm6WdCNR--Z6Jzbg.gif)
+![Screen recording of the YouTube app. A video of a colour wheel is dragged down to a mini player and back up, and its colours glow behind the status bar.](../../images/2024/03/1-WjUkKBFm6WdCNR--Z6Jzbg.gif)
 
 This is [Ambient Mode](https://support.google.com/youtube/answer/12827017?hl=en&co=GENIE.Platform%3DAndroid). It’s a lighting effect that surrounds a YouTube video with a soft, glowing light that usually reflects the colors featured in the video itself.
 
@@ -25,7 +25,7 @@ While the video player component can be dragged down to a mini-player, the light
 
 Quite nice eh?
 
-![](../../images/2024/03/1-2X4hA1rURrlv61EMMtmOCA.gif)
+![Close-up of the YouTube app as the video is dragged down and back up. The colour of the status bar follows the video and fades as the video moves away.](../../images/2024/03/1-2X4hA1rURrlv61EMMtmOCA.gif)
 
 ---
 
@@ -37,7 +37,7 @@ Imitation is the sincerest form of flattery, so let’s try to copy what YouTube
 
 #### TL;DR
 
-![](../../images/2024/03/1-vH3o9-g_Oojfru-sZJRACg.gif)
+![Screen recording of a white box with the doge bonk meme in it, dragged down to a small size and back up. The red status bar fades to black as the box shrinks.](../../images/2024/03/1-vH3o9-g_Oojfru-sZJRACg.gif)
 
 Besides a stale meme, what do we have here?
 
@@ -126,7 +126,7 @@ Surface(
 
 *Surface.kt*
 
-![](../../images/2024/03/1-0Ds0d50G1mDoMGu9mzykQA.png)
+![Phone screen filled with blue, including behind the status bar, where the dark icons are hard to see](../../images/2024/03/1-0Ds0d50G1mDoMGu9mzykQA.png)
 
 Light mode + `auto` = dark icons. They are barely discernible. 😰
 
@@ -162,7 +162,7 @@ private fun MainContent(
 
 To that end, **light** icon tint will be provided, for a nice contrast.
 
-![](../../images/2024/03/1-thKDyPe8OeYjX_2O3ha95w.png)
+![Phone screen filled with black, including behind the status bar, where the light icons are easy to see](../../images/2024/03/1-thKDyPe8OeYjX_2O3ha95w.png)
 
 *hey, it works*
 
@@ -210,7 +210,7 @@ What is happening here?
 -   Since we **do** want to draw behind the status bar, the top padding is omitted
 -   Finally, a red-colored `Spacer` is positioned right where the status bar is, matching its exact height with `windowInsetsTopHeight(WindowInsets.statusBars)`
 
-![](../../images/2024/03/1-whlTs3_tNgbugLqdYjR4bQ.png)
+![Phone screen filled with black, with a red strip exactly behind the status bar](../../images/2024/03/1-whlTs3_tNgbugLqdYjR4bQ.png)
 
 #### Bonus round — Implementing a resizable and draggable Box
 
@@ -250,13 +250,13 @@ fun BoxWithConstraintsScope.draggableBox() {
 
 The complete solution is way too long-winded for this little blog. You can find it [here](https://gist.github.com/CostaFot/1f3f6c1e8c74909c2a29bc56fda85deb) if you are curious.
 
-![](../../images/2024/03/1-vH3o9-g_Oojfru-sZJRACg.gif)
+![Screen recording of a white box with the doge bonk meme in it, dragged down to a small size and back up. The red status bar fades to black as the box shrinks.](../../images/2024/03/1-vH3o9-g_Oojfru-sZJRACg.gif)
 
 All that’s left is actually implementing the YouTube UI.
 
 One clap = one prayer 🙏, and I’ll get right on it on part 2. (lie)
 
-![](../../images/2024/03/1-1-Bj4QsXGqG6T8BQJ0hskQ.png)
+![Three orangutans around a TV studio desk, one of them saying "where banana", captioned "my last 3 brain cells trying to do something fancy in compose"](../../images/2024/03/1-1-Bj4QsXGqG6T8BQJ0hskQ.png)
 
 ---
 

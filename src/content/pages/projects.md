@@ -3,6 +3,7 @@ title: "Projects"
 slug: projects
 date_published: 2026-08-15T20:48:58.000Z
 date_updated: 2026-09-10T12:00:00.000Z
+description: "Projects by Costa Fotiadis: Omarchy plugins, Command Palette extensions for Windows, plugins for coding agents, Android tools, web projects, and the Just Eat Takeaway.com apps from the day job."
 original_url: https://www.costafotiadis.com/projects/
 groups:
   - name: JET
@@ -198,7 +199,7 @@ The app(s) go by many names these days – [Just Eat](https://www.just-eat.co.uk
 
 The last published figure was 79 million active consumers, at the end of 2024.
 
-![](../../images/2026/08/Screenshot-2026-08-16-002709.png)
+![The Just Eat: Food and Shops listing on Google Play, 4.6 stars from 1.14m reviews, 10m+ downloads, Editors' choice](../../images/2026/08/Screenshot-2026-08-16-002709.png)
 
 The trick in writing a nice android app is making it extensible for:
 
