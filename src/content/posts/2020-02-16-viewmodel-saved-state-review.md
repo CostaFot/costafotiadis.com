@@ -131,7 +131,7 @@ Providing the activity is not too hard either it seems. 🤔
 
 I guess now is the right time to tie these together.
 
-![Patrick Star pushing something across a table in two panels, captioned "Let's take all the things an activity can do and put them in the ViewModel instead"](../../images/2020/02/1-1YJ60r8HA-HqhAgBS53E6g.jpeg)
+![Patrick Star pushing something across a table in two panels, captioned "Let’s take all the things an activity can do and put them in the ViewModel instead"](../../images/2020/02/1-1YJ60r8HA-HqhAgBS53E6g.jpeg)
 
 ### Reddit driven development
 

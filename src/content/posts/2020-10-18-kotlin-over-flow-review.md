@@ -64,7 +64,7 @@ class ViewModelDude @Inject constructor(
 
 This seems fairly standard but the editor will complain:
 
-![Android Studio error on a call to collect: Suspend function 'collect' should be called only from a coroutine or another suspend function](../../images/2020/10/1-Vx60uEXzaRuzJS4BF8RwSg.jpeg)
+![Android Studio error on a call to collect: Suspend function ‘collect’ should be called only from a coroutine or another suspend function](../../images/2020/10/1-Vx60uEXzaRuzJS4BF8RwSg.jpeg)
 
 This flow could take a while and it would be awful to have a memory leak. Let’s use the classic `viewModelScope` then.
 

@@ -96,7 +96,7 @@ Information can also be passed down as [CompositionLocals](https://developer.and
 
 That approach is debatable, to say the least, and will not be explored in this post.
 
-![Patrick Star pushing something across a table in two panels, captioned "Let's take all the things an activity can do and put them in the composable instead"](../../images/2024/05/1-WrsWczxNTnSgMwon5QGZ3w.png)
+![Patrick Star pushing something across a table in two panels, captioned "Let’s take all the things an activity can do and put them in the composable instead"](../../images/2024/05/1-WrsWczxNTnSgMwon5QGZ3w.png)
 
 #### Migration
 

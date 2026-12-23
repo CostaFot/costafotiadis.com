@@ -63,7 +63,7 @@ To put it simply, _coroutines_ are _suspend_ functions. They are just like regul
 
 Suspend functions need to be called inside a _coroutineScope_ otherwise the editor will complain.
 
-![Android Studio error on a call to getPost(): Suspend function 'getPost' should be called only from a coroutine or another suspend function](../../images/2020/01/1-KU66q_BMr2mOFhUStcXR8A.png)
+![Android Studio error on a call to getPost(): Suspend function ‘getPost’ should be called only from a coroutine or another suspend function](../../images/2020/01/1-KU66q_BMr2mOFhUStcXR8A.png)
 
 A scope is like basket where you can put all your coroutines in. Kinda like a C_ompositeDisposable_ if you are familiar with RxJava.
 

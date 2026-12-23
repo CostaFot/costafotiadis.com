@@ -105,7 +105,7 @@ Since Claude's UI takes a bit of time until the button is actually rendered (may
 
 `chrome://extensions` → Developer mode → Load unpacked → point to root of project. Done.
 
-![Chrome's extensions page with the "Load unpacked" button, and an arrow to the installed extension, Ask Claude 1.0](../../images/2026/03/tinyshot--6-.png)
+![Chrome’s extensions page with the "Load unpacked" button, and an arrow to the installed extension, Ask Claude 1.0](../../images/2026/03/tinyshot--6-.png)
 
 ### Anyways
 

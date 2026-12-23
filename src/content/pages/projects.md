@@ -199,7 +199,7 @@ The app(s) go by many names these days – [Just Eat](https://www.just-eat.co.uk
 
 The last published figure was 79 million active consumers, at the end of 2024.
 
-![The Just Eat: Food and Shops listing on Google Play, 4.6 stars from 1.14m reviews, 10m+ downloads, Editors' choice](../../images/2026/08/Screenshot-2026-08-16-002709.png)
+![The Just Eat: Food and Shops listing on Google Play, 4.6 stars from 1.14m reviews, 10m+ downloads, Editors’ choice](../../images/2026/08/Screenshot-2026-08-16-002709.png)
 
 The trick in writing a nice android app is making it extensible for:
 

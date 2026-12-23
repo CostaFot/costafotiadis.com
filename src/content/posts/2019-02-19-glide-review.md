@@ -233,7 +233,7 @@ That’s it for now.
 
 Later.
 
-![A farmer in dungarees standing in a field, captioned "It ain't much, but it's honest work"](../../images/2019/02/1-pYeUkI6E9QBCUKsRw0Stew.jpeg)
+![A farmer in dungarees standing in a field, captioned "It ain’t much, but it’s honest work"](../../images/2019/02/1-pYeUkI6E9QBCUKsRw0Stew.jpeg)
 
 ---
 

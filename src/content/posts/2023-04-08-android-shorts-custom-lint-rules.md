@@ -81,7 +81,7 @@ C:\code\android-custom-lint-rules\library\build\intermediates\lint_publish_jar\g
 
 Let’s have a look what is this even and why would it complain:
 
-![Project tree of the library module's build folder, with lint.jar selected under intermediates/lint_publish_jar/global](../../images/2023/04/1-KNUfxnaBmcmpLd_EOxqQDA.png)
+![Project tree of the library module’s build folder, with lint.jar selected under intermediates/lint_publish_jar/global](../../images/2023/04/1-KNUfxnaBmcmpLd_EOxqQDA.png)
 
 #### ..okay?
 

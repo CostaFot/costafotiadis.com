@@ -46,7 +46,7 @@ Promoted notifications appear more prominently on system surfaces, including at 
 
 ### Progress-centric notifications
 
-![Just Eat notification reading "Thanks for your order. We've received your order and we're on it", with a four-part progress bar and the first part filled](../../images/2026/07/1_dX5wVqM2jEl2CTORYFEmDg.webp)
+![Just Eat notification reading "Thanks for your order. We’ve received your order and we’re on it", with a four-part progress bar and the first part filled](../../images/2026/07/1_dX5wVqM2jEl2CTORYFEmDg.webp)
 
 The only distinction with normal notifications is the progress bar at the bottom.
 

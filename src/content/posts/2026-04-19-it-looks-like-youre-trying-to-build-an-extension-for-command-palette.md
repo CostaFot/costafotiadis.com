@@ -35,7 +35,7 @@ And of course [PowerToys Run](https://learn.microsoft.com/en-us/windows/powertoy
 
 **Command Palette** is Microsoft's newer, nicer take — a searchable palette, and — crucially for this post — **an extension model**. It allows for anyone to add more functionality on top of it. The palette discovers them, indexes them, and runs them.
 
-![The Office meme. "Corporate needs you to find the differences between this picture and this picture", with cards reading "powertoys run" and "command palette". Pam: "They're the same picture."](../../images/2026/04/Screenshot-2026-04-19-215215--Custom-.png)
+![The Office meme. "Corporate needs you to find the differences between this picture and this picture", with cards reading "powertoys run" and "command palette". Pam: "They’re the same picture."](../../images/2026/04/Screenshot-2026-04-19-215215--Custom-.png)
 
 ### The extension model
 

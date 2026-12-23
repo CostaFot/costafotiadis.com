@@ -47,7 +47,7 @@ The job of `viewmodel.updateState()` is to generate a new, random `state` string
 
 But what about its children?
 
-![Helen Lovejoy from The Simpsons saying "Oh, won't somebody please think of the children?"](../../images/2023/05/1-ybVP749wys2pKxxqEnhSMQ.png)
+![Helen Lovejoy from The Simpsons saying "Oh, won’t somebody please think of the children?"](../../images/2023/05/1-ybVP749wys2pKxxqEnhSMQ.png)
 
 #### First pass
 

@@ -91,7 +91,7 @@ My first thought was that this is a bug on the [`PullToRefreshBox`](https://deve
 
 Just to check, I put a breakpoint on the debugger and tried again.
 
-![Kotlin code in Android Studio with a breakpoint on PullToRefreshBox, which gets isRefreshing from the ViewModel's state and calls viewModel.onRefresh()](../../images/2026/03/1-o3oay8z4ec-rwtagjdtlrg.png)
+![Kotlin code in Android Studio with a breakpoint on PullToRefreshBox, which gets isRefreshing from the ViewModel’s state and calls viewModel.onRefresh()](../../images/2026/03/1-o3oay8z4ec-rwtagjdtlrg.png)
 
 This breakpoint was never being hit when I was initiating the pull-to-refresh action. `isRefreshing` was never `true`! 😵
 

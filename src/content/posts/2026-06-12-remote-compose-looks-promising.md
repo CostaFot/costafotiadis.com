@@ -291,7 +291,7 @@ This encodes conversions as runtime expressions against the **player’s** densi
 
 Let’s try an experiment. Record a document with **160 dpi baked-in** density, and one with `RemoteDensity.Host` and check the differences.
 
-![The same document on two phones. With the baked-in 160 dpi density, boxes and text are tiny. With the host's runtime density they are the expected size.](../../images/2026/06/1-ELDD_QV3KXQA_RfNGRvMkw.png)
+![The same document on two phones. With the baked-in 160 dpi density, boxes and text are tiny. With the host’s runtime density they are the expected size.](../../images/2026/06/1-ELDD_QV3KXQA_RfNGRvMkw.png)
 
 The baked-in density makes things look way too small on a modern, high density screen, which makes sense I guess.
 

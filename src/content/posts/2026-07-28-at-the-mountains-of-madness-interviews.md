@@ -88,7 +88,7 @@ You got 2 choices:
 
 > 💀 The right job can "make" you for the next decade. You should be ruthless and judge them as much as they are judging you
 
-![Always has been meme. One astronaut looks at Earth and asks "wait it's all just random?" The astronaut behind him points a gun and answers "always has been".](../../images/2026/07/image.png)
+![Always has been meme. One astronaut looks at Earth and asks "wait it’s all just random?" The astronaut behind him points a gun and answers "always has been".](../../images/2026/07/image.png)
 
 ## Wew lad
 

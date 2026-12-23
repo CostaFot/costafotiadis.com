@@ -280,7 +280,7 @@ LaunchedEffect(lifecycleOwner) {
 
 #### Option 4 — [EventBus](https://github.com/greenrobot/EventBus)
 
-![Anakin and Padmé meme. Anakin: "I found the perfect way to handle UI events in Android." Padmé: "Surely it's not EventBus again, right? Right?"](../../images/2023/11/1-c3Jsdfc2AF5mcOyTT-Jl3w.jpeg)
+![Anakin and Padmé meme. Anakin: "I found the perfect way to handle UI events in Android." Padmé: "Surely it’s not EventBus again, right? Right?"](../../images/2023/11/1-c3Jsdfc2AF5mcOyTT-Jl3w.jpeg)
 
 *last EventBus joke, I swear*
 

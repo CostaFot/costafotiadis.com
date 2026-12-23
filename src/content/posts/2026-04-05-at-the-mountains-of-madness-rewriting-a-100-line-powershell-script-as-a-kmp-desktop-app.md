@@ -44,7 +44,7 @@ SetWindowLong(windowHandle, EXTENDED_STYLE, currentStyle | 0x80)
 
 It really did work just fine as a classic caveman solution. 🧌
 
-![The Office meme. "Corporate needs you to find the differences between this picture and this picture", with cards reading "100-line script" and "overengineered KMP project". Pam: "They're the same picture."](../../images/2026/04/Screenshot-2026-04-06-004755.png)
+![The Office meme. "Corporate needs you to find the differences between this picture and this picture", with cards reading "100-line script" and "overengineered KMP project". Pam: "They’re the same picture."](../../images/2026/04/Screenshot-2026-04-06-004755.png)
 
 The Powershell script itself was abstracting out quite a lot of complexity. Technically we _could_ shove all of this into a single `.kt` file and call it a day.
 
@@ -155,7 +155,7 @@ init {
 
 By default, Compose Desktop windows show up in the taskbar.
 
-![Windows taskbar with the app's icon circled in red](../../images/2026/04/image-6.png)
+![Windows taskbar with the app’s icon circled in red](../../images/2026/04/image-6.png)
 
 Wait a minute! We want it to behave like a system tray utility, not a regular app window. 💢
 
@@ -260,7 +260,7 @@ class PositionRepository {
 
 After building the **release** variant of the app – via `./gradlew :composeApp:packageReleaseMsi` – with obfuscation enabled, I ran into all sorts of crashes.
 
-![Windows error dialog: Can't obtain static method dispose from class com.sun.jna.Native](../../images/2026/04/image-16.png)
+![Windows error dialog: Can’t obtain static method dispose from class com.sun.jna.Native](../../images/2026/04/image-16.png)
 
 *Can't obtain static method dispose from class com.sun.jna.Native*
 
