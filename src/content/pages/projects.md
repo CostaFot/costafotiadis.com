@@ -145,6 +145,14 @@ groups:
   - name: Web
     note: sites & plumbing
     projects:
+      - title: Get in the Fkin Taxi
+        blurb: A comedy roguelite inside a taxi app. Five appointments, no car.
+        image: ../../images/2026/12/fkin-taxi-showcase.jpg
+        video: /projects/fkin-taxi-showcase.mp4
+        alt: A day in the game starts, Gary Two Phones takes a ƒ35 offer to drive to the dentist, the radio covers a noise like a duck being lied to, a quick favour turns out to be a wardrobe and costs ten minutes, and the taxi still gets there one minute early
+        links:
+          - { label: Play, href: "https://dice-and-taxis-production.up.railway.app/" }
+          - { label: GitHub, href: https://github.com/CostaFot/dice-and-taxis }
       - title: Things
         blurb: Links, ideas, notes, photos and videos I send myself. I type `/things <url> <comment>` into a Claude Code session on the phone, the agent fetches the title, tags it, commits, and Railway rebuilds.
         image: ../../images/2026/09/things-site.png
