@@ -86,7 +86,7 @@ Everything is on [github.com/CostaFot](https://github.com/CostaFot), with demos 
 
 ### Android and Kotlin
 
--   **Deckard:** An AI-slop detector for Android. A floating Deckard reads the text on the current screen, and a local Gemma decides whether it is slop.
+-   **Deckard:** An AI-slop detector for Android. An old wizard in a system overlay reads the post in front of you, has Pangram judge it, and marks it with a red pencil: Slop, Mixed or Human.
 -   **DogeClock:** A floating desktop clock in Kotlin Multiplatform and Compose Desktop. A rewrite of a perfectly functional 100-line PowerShell script, because it had to be done.
 
 ## Education

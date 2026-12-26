@@ -5,11 +5,13 @@
 //   window.ready    -> Promise<duration in ms>    everything loaded, timeline built
 //   window.render(ms)                             put the stage in its state at that moment
 //   window.SOUNDS   = [{ t: ms, src: '/path' }]   optional, for the version with sound
+//   window.CRF      = 24                          optional, higher for a smaller loop
 //
 // Headless Chrome steps it frame by frame over the DevTools protocol, so the
 // motion is exact however slow the capture is, and ffmpeg encodes the frames.
 // The page is served with the scene folder over public/ (so /lab/clippy/map.png
-// resolves) and /cursors/<name>.png, the Adwaita cursors extracted on first use.
+// resolves), /cursors/<name>.png, the Adwaita cursors extracted on first use,
+// and /fonts/<family>/<file>, the site's own fonts out of node_modules.
 //
 //   node scripts/showcase/render.mjs <scene>               the loop, into showcase-out/<scene>/
 //   node scripts/showcase/render.mjs <scene> --gif         also a GIF (800 px, 15 fps) for a README
@@ -82,6 +84,8 @@ function resolve(urlPath) {
   const rel = decodeURIComponent(urlPath).replace(/^\/+/, '') || 'index.html';
   const m = /^cursors\/([\w-]+)\.(png|json)$/.exec(rel);
   if (m) { cursorPng(m[1]); return path.join(CURSORS, `${m[1]}.${m[2]}`); }
+  const font = /^fonts\/([\w-]+)\/([\w-]+\.woff2)$/.exec(rel);
+  if (font) return path.join(REPO, 'node_modules/@fontsource-variable', font[1], 'files', font[2]);
   for (const base of [SCENE, PUBLIC]) {
     const f = path.resolve(base, rel);
     if (f.startsWith(base + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile()) return f;
@@ -194,8 +198,9 @@ try {
   const run = (a) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...a], { stdio: 'inherit' });
   const name = `${scene}-showcase`;
   const site = path.join(OUT, `${name}.mp4`);
+  const crf = String((await evaluate('window.CRF')) || 24);
   // For the card: muted, so no audio track; faststart so it plays while loading.
-  run(['-i', master, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '24', '-tune', 'animation', '-pix_fmt', 'yuv420p',
+  run(['-i', master, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', crf, '-tune', 'animation', '-pix_fmt', 'yuv420p',
     '-profile:v', 'high', '-movflags', '+faststart', '-an', site]);
   // The poster is frame 0, so nothing jumps when playback starts.
   run(['-i', master, '-frames:v', '1', '-q:v', '3', path.join(OUT, `${name}-poster.jpg`)]);
